@@ -14,10 +14,23 @@ Suites:
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 import time
 import warnings
 from pathlib import Path
+
+# Enforce strict single-threaded BLAS/OpenMP BEFORE importing numpy/scipy/sklearn
+# for sequential ablation and wall-clock runtime suites.
+if any(s in sys.argv for s in ("A", "B", "B_real")) or "--single_thread" in sys.argv:
+    for _env_var in (
+        "OMP_NUM_THREADS",
+        "OPENBLAS_NUM_THREADS",
+        "MKL_NUM_THREADS",
+        "NUMEXPR_NUM_THREADS",
+        "VECLIB_MAXIMUM_THREADS",
+    ):
+        os.environ[_env_var] = "1"
 
 import matplotlib
 matplotlib.use("Agg")
@@ -31,8 +44,6 @@ from sklearn.model_selection import KFold, StratifiedKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC, SVR
-
-warnings.filterwarnings("ignore")
 
 BENCH_DIR = Path(__file__).resolve().parent
 REPO_ROOT = BENCH_DIR.parent
@@ -298,17 +309,17 @@ def run_suite_s4(part: str, n_jobs: int):
 # Suite A: Sequential Comprehensive Ablations (unloaded timings + R=20 accuracy)
 # ---------------------------------------------------------------------------
 
-def run_suite_a(part: str):
+def run_suite_a(part: str, n_jobs: int = 8):
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
     if part in ("all", "A_es"):
-        print("\n[Suite A_es] Dual Early Stopping & Coverage Ablation (R=15)...", flush=True)
+        print("\n[Suite A_es] Dual Early Stopping & Coverage Ablation (single-threaded sequential)...", flush=True)
         variants = [
             ("Full CATS", dict(within_episode_patience=None, early_stopping_patience=30, min_coverage_pulls=2)),
             ("No Coverage Gate (m_min=0)", dict(within_episode_patience=None, early_stopping_patience=30, min_coverage_pulls=0)),
             ("Within-Only (P=None)", dict(within_episode_patience=None, early_stopping_patience=None, min_coverage_pulls=2)),
-            ("Across-Only (H=None)", dict(within_episode_patience=-1, early_stopping_patience=30, min_coverage_pulls=2)),
-            ("No ES (H=None, P=None)", dict(within_episode_patience=-1, early_stopping_patience=None, min_coverage_pulls=0)),
+            ("Across-Only (Fixed T_probe=25)", dict(within_episode_patience=-1, max_probes_per_episode=25, early_stopping_patience=30, min_coverage_pulls=2)),
+            ("No ES (Fixed T_probe=25, P=None)", dict(within_episode_patience=-1, max_probes_per_episode=25, early_stopping_patience=None, min_coverage_pulls=0)),
         ]
         cfgs = [
             ("Liang D1 (500, 100)", lambda s: generate_liang_d1(500, 100, s), 100, "regression", 150, 15),
@@ -330,11 +341,12 @@ def run_suite_a(part: str):
                             "Precision": ev["Precision"], "Recall": ev["Recall"], "F1": ev["F1"],
                             "Hamming": ev["Hamming"], "Episodes": r["episodes_run"],
                             "UniqueEvals": r["n_unique_evals"], "Time": r["time"],
+                            "StopReason": r["stop_reason"],
                         }
                     )
                 sub = pd.DataFrame([x for x in recs if x["dataset"] == ds_name and x["variant"] == v_name])
                 print(
-                    f"    {v_name:28s}: F1={sub['F1'].mean():.4f}+-{sub['F1'].std():.4f}, "
+                    f"    {v_name:34s}: F1={sub['F1'].mean():.4f}+-{sub['F1'].std():.4f}, "
                     f"HD={sub['Hamming'].mean():.2f}, Ep={sub['Episodes'].mean():.1f}, "
                     f"Evals={sub['UniqueEvals'].mean():.0f}, t={sub['Time'].mean():.2f}s",
                     flush=True,
@@ -346,12 +358,15 @@ def run_suite_a(part: str):
         ).to_csv(RESULTS_DIR / "ablation_es_summary.csv", index=False)
 
     if part in ("all", "A_mech"):
-        print("\n[Suite A_mech] Mechanism Ablation (Counterfactual/Lookahead vs Immediate vs TD-Error vs No Q-Blend)...", flush=True)
+        print("\n[Suite A_mech] Decoupled Factorial Mechanism Ablation (Credit x Lookahead x Q-Guidance, R=20)...", flush=True)
         variants = [
-            ("Full CATS", dict(credit_mode="counterfactual", lookahead_window=5, q_blend=0.25)),
-            ("No Q-Guidance (q_blend=0)", dict(credit_mode="counterfactual", lookahead_window=5, q_blend=0.0)),
-            ("Myopic Immediate (W=1)", dict(credit_mode="immediate", lookahead_window=1, q_blend=0.25)),
-            ("Legacy TD-Error Sign", dict(credit_mode="td_error", lookahead_window=1, q_blend=0.25)),
+            ("Full CATS (CF, W=5, q=0.25)", dict(credit_mode="counterfactual", lookahead_window=5, q_blend=0.25)),
+            ("No Q-Guidance (CF, W=5, q=0)", dict(credit_mode="counterfactual", lookahead_window=5, q_blend=0.0)),
+            ("Counterfactual (W=1, q=0.25)", dict(credit_mode="counterfactual", lookahead_window=1, q_blend=0.25)),
+            ("Immediate (W=5, q=0.25)", dict(credit_mode="immediate", lookahead_window=5, q_blend=0.25)),
+            ("Immediate (W=1, q=0.25)", dict(credit_mode="immediate", lookahead_window=1, q_blend=0.25)),
+            ("TD-Error (W=5, q=0.25)", dict(credit_mode="td_error", lookahead_window=5, q_blend=0.25)),
+            ("TD-Error (W=1, q=0.25)", dict(credit_mode="td_error", lookahead_window=1, q_blend=0.25)),
         ]
         cfgs = [
             ("Liang D1 (200, 500)", lambda s: generate_liang_d1(200, 500, s), 500, "regression", 20),
@@ -372,19 +387,22 @@ def run_suite_a(part: str):
                         {
                             "dataset": ds_name, "variant": v_name, "seed": seed,
                             "Precision": ev["Precision"], "Recall": ev["Recall"], "F1": ev["F1"],
-                            "Hamming": ev["Hamming"], "Time": r["time"],
+                            "Hamming": ev["Hamming"], "Episodes": r["episodes_run"],
+                            "UniqueEvals": r["n_unique_evals"], "Time": r["time"],
+                            "StopReason": r["stop_reason"],
                         }
                     )
                 sub = pd.DataFrame([x for x in recs if x["dataset"] == ds_name and x["variant"] == v_name])
                 print(
-                    f"    {v_name:28s}: P={sub['Precision'].mean():.4f}, R={sub['Recall'].mean():.4f}, "
-                    f"F1={sub['F1'].mean():.4f}+-{sub['F1'].std():.4f}, HD={sub['Hamming'].mean():.2f}, t={sub['Time'].mean():.2f}s",
+                    f"    {v_name:30s}: P={sub['Precision'].mean():.4f}, R={sub['Recall'].mean():.4f}, "
+                    f"F1={sub['F1'].mean():.4f}+-{sub['F1'].std():.4f}, HD={sub['Hamming'].mean():.2f}, "
+                    f"Evals={sub['UniqueEvals'].mean():.0f}, t={sub['Time'].mean():.2f}s",
                     flush=True,
                 )
         df = pd.DataFrame(recs)
         df.to_csv(RESULTS_DIR / "ablation_mech_raw.csv", index=False)
         summarize_df(
-            df, ["dataset", "variant"], ["Precision", "Recall", "F1", "Hamming", "Time"]
+            df, ["dataset", "variant"], ["Precision", "Recall", "F1", "Hamming", "Episodes", "UniqueEvals", "Time"]
         ).to_csv(RESULTS_DIR / "ablation_mech_summary.csv", index=False)
 
     if part in ("all", "A_util"):
@@ -410,7 +428,7 @@ def run_suite_a(part: str):
                         {
                             "dataset": ds_name, "variant": v_name, "seed": seed,
                             "Precision": ev["Precision"], "Recall": ev["Recall"], "F1": ev["F1"],
-                            "Hamming": ev["Hamming"], "Time": r["time"],
+                            "Hamming": ev["Hamming"], "UniqueEvals": r["n_unique_evals"], "Time": r["time"],
                         }
                     )
                 sub = pd.DataFrame([x for x in recs if x["dataset"] == ds_name and x["variant"] == v_name])
@@ -422,8 +440,101 @@ def run_suite_a(part: str):
         df = pd.DataFrame(recs)
         df.to_csv(RESULTS_DIR / "ablation_util_raw.csv", index=False)
         summarize_df(
-            df, ["dataset", "variant"], ["Precision", "Recall", "F1", "Hamming", "Time"]
+            df, ["dataset", "variant"], ["Precision", "Recall", "F1", "Hamming", "UniqueEvals", "Time"]
         ).to_csv(RESULTS_DIR / "ablation_util_summary.csv", index=False)
+
+    if part in ("all", "A_sens"):
+        print(f"\n[Suite A_sens] Hyperparameter Sensitivity Analysis (R=15, n_jobs={n_jobs})...", flush=True)
+        sens_variants = [
+            ("Default (g=0.35, nl=0.5, int=0.6, lam=1x)", dict(ebic_gamma=0.35, nl_block_scale=0.5, inter_pen_factor=0.6, lam_scale=1.0)),
+            ("ebic_gamma=0.20", dict(ebic_gamma=0.20, nl_block_scale=0.5, inter_pen_factor=0.6, lam_scale=1.0)),
+            ("ebic_gamma=0.50", dict(ebic_gamma=0.50, nl_block_scale=0.5, inter_pen_factor=0.6, lam_scale=1.0)),
+            ("nl_block_scale=0.25", dict(ebic_gamma=0.35, nl_block_scale=0.25, inter_pen_factor=0.6, lam_scale=1.0)),
+            ("nl_block_scale=1.00", dict(ebic_gamma=0.35, nl_block_scale=1.00, inter_pen_factor=0.6, lam_scale=1.0)),
+            ("inter_pen_factor=0.40", dict(ebic_gamma=0.35, nl_block_scale=0.5, inter_pen_factor=0.40, lam_scale=1.0)),
+            ("inter_pen_factor=0.80", dict(ebic_gamma=0.35, nl_block_scale=0.5, inter_pen_factor=0.80, lam_scale=1.0)),
+            ("lam_scale=0.5x", dict(ebic_gamma=0.35, nl_block_scale=0.5, inter_pen_factor=0.6, lam_scale=0.5)),
+            ("lam_scale=2.0x", dict(ebic_gamma=0.35, nl_block_scale=0.5, inter_pen_factor=0.6, lam_scale=2.0)),
+        ]
+        cfgs = [
+            ("Liang D1 (200, 500)", "D1", 200, 500, "regression", 15),
+            ("Friedman D3 (200, 500)", "D3", 200, 500, "regression", 15),
+            ("Multiclass D2 (300, 400)", "D2", 300, 400, "classification", 15),
+        ]
+        gen_map = {"D1": generate_liang_d1, "D2": generate_multiclass_d2, "D3": generate_friedman_d3}
+
+        def _one_sens(ds_name, gkind, n, p, task, v_name, kw, seed):
+            X, y, tru = gen_map[gkind](n, p, seed)
+            r = CATSSelector(n_features=p, task=task, random_state=seed, **kw).fit_predict(X, y)
+            ev = evaluate_selected_set(r["selected_features"], tru, p)
+            return {
+                "dataset": ds_name, "variant": v_name, "seed": seed,
+                "Precision": ev["Precision"], "Recall": ev["Recall"], "F1": ev["F1"],
+                "Hamming": ev["Hamming"], "UniqueEvals": r["n_unique_evals"], "Time": r["time"],
+            }
+
+        tasks_list = [
+            (ds_name, gkind, n, p, task, v_name, kw, 2024 + i)
+            for ds_name, gkind, n, p, task, R in cfgs
+            for v_name, kw in sens_variants
+            for i in range(R)
+        ]
+        recs = Parallel(n_jobs=n_jobs)(delayed(_one_sens)(*t) for t in tasks_list)
+        df = pd.DataFrame(recs)
+        df.to_csv(RESULTS_DIR / "ablation_sens_raw.csv", index=False)
+        summ = summarize_df(df, ["dataset", "variant"], ["Precision", "Recall", "F1", "Hamming", "UniqueEvals"])
+        summ.to_csv(RESULTS_DIR / "ablation_sens_summary.csv", index=False)
+        for _, row in summ.iterrows():
+            print(
+                f"  {row['dataset']:24s} | {row['variant']:42s}: F1={row['F1_mean']:.4f}+-{row['F1_std']:.4f}, HD={row['Hamming_mean']:.2f}",
+                flush=True,
+            )
+
+    if part in ("all", "A_budget"):
+        print(f"\n[Suite A_budget] Utility-Matched Budget Comparison for RL Selectors (R=20, n_jobs={n_jobs})...", flush=True)
+        cfgs = [
+            ("Liang D1 (200, 500)", "D1", 200, 500, "regression", 20),
+            ("Redundant-Friedman (300, 200)", "D5", 300, 200, "regression", 20),
+            ("Multiclass D2 (300, 400)", "D2", 300, 400, "classification", 20),
+        ]
+        gen_map = {"D1": generate_liang_d1, "D2": generate_multiclass_d2, "D5": generate_redundant_friedman_d5}
+
+        def _one_budget(ds_name, gkind, n, p, task, seed):
+            X, y, tru = gen_map[gkind](n, p, seed)
+            out = []
+            for m_name, fn in [
+                ("CATS (K=300)", lambda: CATSSelector(n_features=p, n_episodes=300, task=task, random_state=seed).fit_predict(X, y)),
+                ("FSTD (K=300)", lambda: run_fstd_fixed(X, y, task=task, n_episodes=300, seed=seed)),
+                ("FUSE (K=300)", lambda: run_fuse(X, y, task=task, n_iterations=300, seed=seed)),
+                ("FUSE (K=2500, budget-matched)", lambda: run_fuse(X, y, task=task, n_iterations=2500, seed=seed)),
+            ]:
+                r = fn()
+                ev = evaluate_selected_set(r["selected_features"], tru, p)
+                out.append(
+                    {
+                        "dataset": ds_name, "method": m_name, "seed": seed,
+                        "Precision": ev["Precision"], "Recall": ev["Recall"], "F1": ev["F1"],
+                        "Hamming": ev["Hamming"], "UniqueEvals": r["n_unique_evals"], "Time": r["time"],
+                    }
+                )
+            return out
+
+        nested = Parallel(n_jobs=n_jobs)(
+            delayed(_one_budget)(ds_name, gkind, n, p, task, 2024 + i)
+            for ds_name, gkind, n, p, task, R in cfgs
+            for i in range(R)
+        )
+        recs = [item for sub in nested for item in sub]
+        df = pd.DataFrame(recs)
+        df.to_csv(RESULTS_DIR / "ablation_budget_raw.csv", index=False)
+        summ = summarize_df(df, ["dataset", "method"], ["Precision", "Recall", "F1", "Hamming", "UniqueEvals", "Time"])
+        summ.to_csv(RESULTS_DIR / "ablation_budget_summary.csv", index=False)
+        for _, row in summ.iterrows():
+            print(
+                f"  {row['dataset']:28s} | {row['method']:30s}: F1={row['F1_mean']:.4f}+-{row['F1_std']:.4f}, "
+                f"HD={row['Hamming_mean']:.2f}, Evals={row['UniqueEvals_mean']:.0f}",
+                flush=True,
+            )
 
 
 # ---------------------------------------------------------------------------
@@ -432,13 +543,13 @@ def run_suite_a(part: str):
 
 def run_suite_b():
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    print("\n[Suite B] Sequential Single-Core Wall-Clock Runtime Comparison...", flush=True)
+    print("\n[Suite B] Strictly Single-Threaded Sequential Wall-Clock Runtime Comparison (R=10)...", flush=True)
     cfgs = [
-        ("D1 (n=500, p=100, Reg.)", lambda s: generate_liang_d1(500, 100, s)[:2], "regression", 5),
-        ("D1 (n=200, p=500, Reg.)", lambda s: generate_liang_d1(200, 500, s)[:2], "regression", 5),
-        ("D2 (n=400, p=100, Cls.)", lambda s: generate_multiclass_d2(400, 100, s)[:2], "classification", 5),
-        ("D2 (n=300, p=400, Cls.)", lambda s: generate_multiclass_d2(300, 400, s)[:2], "classification", 5),
-        ("D3 (n=200, p=500, Reg.)", lambda s: generate_friedman_d3(200, 500, s)[:2], "regression", 5),
+        ("D1 (n=500, p=100, Reg.)", lambda s: generate_liang_d1(500, 100, s)[:2], "regression", 10),
+        ("D1 (n=200, p=500, Reg.)", lambda s: generate_liang_d1(200, 500, s)[:2], "regression", 10),
+        ("D2 (n=400, p=100, Cls.)", lambda s: generate_multiclass_d2(400, 100, s)[:2], "classification", 10),
+        ("D2 (n=300, p=400, Cls.)", lambda s: generate_multiclass_d2(300, 400, s)[:2], "classification", 10),
+        ("D3 (n=200, p=500, Reg.)", lambda s: generate_friedman_d3(200, 500, s)[:2], "regression", 10),
     ]
 
     recs = []
@@ -450,48 +561,49 @@ def run_suite_b():
             p = X.shape[1]
             n_ep = 300
             r_cats = CATSSelector(n_features=p, n_episodes=n_ep, task=task, random_state=seed).fit_predict(X, y)
-            recs.append({"dataset": ds_name, "method": "CATS", "run": i, "Time": r_cats["time"]})
+            recs.append({"dataset": ds_name, "method": "CATS", "run": i, "Time": r_cats["time"], "UniqueEvals": r_cats["n_unique_evals"]})
 
             r_fstd = run_fstd_fixed(X, y, task=task, n_episodes=n_ep, seed=seed)
-            recs.append({"dataset": ds_name, "method": "FSTD", "run": i, "Time": r_fstd["time"]})
+            recs.append({"dataset": ds_name, "method": "FSTD", "run": i, "Time": r_fstd["time"], "UniqueEvals": r_fstd["n_unique_evals"]})
 
             r_fuse = run_fuse(X, y, task=task, n_iterations=n_ep, seed=seed)
-            recs.append({"dataset": ds_name, "method": "FUSE", "run": i, "Time": r_fuse["time"]})
+            recs.append({"dataset": ds_name, "method": "FUSE", "run": i, "Time": r_fuse["time"], "UniqueEvals": r_fuse["n_unique_evals"]})
 
             if task == "classification":
                 r_tvs = run_tvs_rf(X, y, task=task, n_iter=n_ep, seed=seed)
-                recs.append({"dataset": ds_name, "method": "TVS-RF", "run": i, "Time": r_tvs["time"]})
+                recs.append({"dataset": ds_name, "method": "TVS-RF", "run": i, "Time": r_tvs["time"], "UniqueEvals": np.nan})
 
             r_l1 = run_lasso_or_l1_logistic(X, y, task=task, seed=seed)
-            recs.append({"dataset": ds_name, "method": "LASSO/L1-Log.", "run": i, "Time": r_l1["time"]})
+            recs.append({"dataset": ds_name, "method": "LASSO/L1-Log.", "run": i, "Time": r_l1["time"], "UniqueEvals": np.nan})
 
             r_rf = run_random_forest(X, y, task=task, seed=seed)
-            recs.append({"dataset": ds_name, "method": "RF", "run": i, "Time": r_rf["time"]})
+            recs.append({"dataset": ds_name, "method": "RF", "run": i, "Time": r_rf["time"], "UniqueEvals": np.nan})
 
             if task == "regression":
                 rr = run_r_bart_sslasso(X, y, methods=("DART", "SSLASSO", "TVS_BART"), seed=seed)
-                recs.append({"dataset": ds_name, "method": "DART", "run": i, "Time": rr["DART"]["time"]})
-                recs.append({"dataset": ds_name, "method": "SSLASSO", "run": i, "Time": rr["SSLASSO"]["time"]})
-                recs.append({"dataset": ds_name, "method": "TVS-BART", "run": i, "Time": rr["TVS_BART"]["time"]})
+                recs.append({"dataset": ds_name, "method": "DART", "run": i, "Time": rr["DART"]["time"], "UniqueEvals": np.nan})
+                recs.append({"dataset": ds_name, "method": "SSLASSO", "run": i, "Time": rr["SSLASSO"]["time"], "UniqueEvals": np.nan})
+                recs.append({"dataset": ds_name, "method": "TVS-BART", "run": i, "Time": rr["TVS_BART"]["time"], "UniqueEvals": np.nan})
 
         sub = pd.DataFrame([r for r in recs if r["dataset"] == ds_name])
         for m_name, grp in sub.groupby("method", sort=False):
-            print(f"    {m_name:14s}: {grp['Time'].mean():.2f} +- {grp['Time'].std(ddof=1):.2f}s", flush=True)
+            ev_s = f" (Evals={grp['UniqueEvals'].mean():.0f})" if grp["UniqueEvals"].notna().any() else ""
+            print(f"    {m_name:14s}: {grp['Time'].mean():.2f} +- {grp['Time'].std(ddof=1):.2f}s{ev_s}", flush=True)
 
     df = pd.DataFrame(recs)
     df.to_csv(RESULTS_DIR / "runtime_raw.csv", index=False)
-    summarize_df(df, ["dataset", "method"], ["Time"]).to_csv(RESULTS_DIR / "runtime_summary.csv", index=False)
+    summarize_df(df, ["dataset", "method"], ["Time", "UniqueEvals"]).to_csv(RESULTS_DIR / "runtime_summary.csv", index=False)
 
 
 def run_suite_b_real():
-    """Sequential single-core unloaded wall-clock runtime on the 4 real-world datasets."""
+    """Strictly single-threaded sequential wall-clock runtime on the 4 real-world datasets."""
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    print("\n[Suite B_real] Sequential Single-Core Runtime on 4 Real-World Datasets...", flush=True)
+    print("\n[Suite B_real] Strictly Single-Threaded Sequential Runtime on 4 Real-World Datasets...", flush=True)
     cfgs = [
-        ("Madelon (n=2600, p=500, Cls.)", load_madelon(), "classification", 3),
-        ("LSVT Voice (n=126, p=307, Cls.)", load_lsvt_voice(), "classification", 5),
-        ("PAH (n=80, p=112, Reg.)", load_pah(), "regression", 5),
-        ("Tecator (n=240, p=100, Reg.)", load_tecator(), "regression", 5),
+        ("Madelon (n=2600, p=500, Cls.)", load_madelon(), "classification", 5),
+        ("LSVT Voice (n=126, p=307, Cls.)", load_lsvt_voice(), "classification", 10),
+        ("PAH (n=80, p=112, Reg.)", load_pah(), "regression", 8),
+        ("Tecator (n=240, p=100, Reg.)", load_tecator(), "regression", 8),
     ]
     recs = []
     for ds_name, (X, y), task, R in cfgs:
@@ -501,42 +613,63 @@ def run_suite_b_real():
         for i in range(R):
             seed = 2024 + i
             r_cats = CATSSelector(n_features=p, n_episodes=n_ep, task=task, random_state=seed).fit_predict(X, y)
-            recs.append({"dataset": ds_name, "method": "CATS", "run": i, "Time": r_cats["time"]})
+            recs.append({"dataset": ds_name, "method": "CATS", "run": i, "Time": r_cats["time"], "UniqueEvals": r_cats["n_unique_evals"]})
 
             r_fstd = run_fstd_fixed(X, y, task=task, n_episodes=n_ep, seed=seed)
-            recs.append({"dataset": ds_name, "method": "FSTD", "run": i, "Time": r_fstd["time"]})
+            recs.append({"dataset": ds_name, "method": "FSTD", "run": i, "Time": r_fstd["time"], "UniqueEvals": r_fstd["n_unique_evals"]})
 
             r_fuse = run_fuse(X, y, task=task, n_iterations=n_ep, seed=seed)
-            recs.append({"dataset": ds_name, "method": "FUSE", "run": i, "Time": r_fuse["time"]})
+            recs.append({"dataset": ds_name, "method": "FUSE", "run": i, "Time": r_fuse["time"], "UniqueEvals": r_fuse["n_unique_evals"]})
 
             if task == "classification":
                 r_tvs = run_tvs_rf(X, y, task=task, n_iter=n_ep, seed=seed)
-                recs.append({"dataset": ds_name, "method": "TVS-RF", "run": i, "Time": r_tvs["time"]})
+                recs.append({"dataset": ds_name, "method": "TVS-RF", "run": i, "Time": r_tvs["time"], "UniqueEvals": np.nan})
 
             r_l1 = run_lasso_or_l1_logistic(X, y, task=task, seed=seed)
-            recs.append({"dataset": ds_name, "method": "LASSO/L1-Log.", "run": i, "Time": r_l1["time"]})
+            recs.append({"dataset": ds_name, "method": "LASSO/L1-Log.", "run": i, "Time": r_l1["time"], "UniqueEvals": np.nan})
 
             r_rf = run_random_forest(X, y, task=task, seed=seed)
-            recs.append({"dataset": ds_name, "method": "RF", "run": i, "Time": r_rf["time"]})
+            recs.append({"dataset": ds_name, "method": "RF", "run": i, "Time": r_rf["time"], "UniqueEvals": np.nan})
 
             if task == "regression":
                 rr = run_r_bart_sslasso(X, y, methods=("DART", "SSLASSO", "TVS_BART"), seed=seed)
-                recs.append({"dataset": ds_name, "method": "DART", "run": i, "Time": rr["DART"]["time"]})
-                recs.append({"dataset": ds_name, "method": "SSLASSO", "run": i, "Time": rr["SSLASSO"]["time"]})
-                recs.append({"dataset": ds_name, "method": "TVS-BART", "run": i, "Time": rr["TVS_BART"]["time"]})
+                recs.append({"dataset": ds_name, "method": "DART", "run": i, "Time": rr["DART"]["time"], "UniqueEvals": np.nan})
+                recs.append({"dataset": ds_name, "method": "SSLASSO", "run": i, "Time": rr["SSLASSO"]["time"], "UniqueEvals": np.nan})
+                recs.append({"dataset": ds_name, "method": "TVS-BART", "run": i, "Time": rr["TVS_BART"]["time"], "UniqueEvals": np.nan})
 
         sub = pd.DataFrame([r for r in recs if r["dataset"] == ds_name])
         for m_name, grp in sub.groupby("method", sort=False):
-            print(f"    {m_name:14s}: {grp['Time'].mean():.2f} +- {grp['Time'].std(ddof=1):.2f}s", flush=True)
+            ev_s = f" (Evals={grp['UniqueEvals'].mean():.0f})" if grp["UniqueEvals"].notna().any() else ""
+            print(f"    {m_name:14s}: {grp['Time'].mean():.2f} +- {grp['Time'].std(ddof=1):.2f}s{ev_s}", flush=True)
 
     df = pd.DataFrame(recs)
     df.to_csv(RESULTS_DIR / "runtime_real_raw.csv", index=False)
-    summarize_df(df, ["dataset", "method"], ["Time"]).to_csv(RESULTS_DIR / "runtime_real_summary.csv", index=False)
+    summarize_df(df, ["dataset", "method"], ["Time", "UniqueEvals"]).to_csv(RESULTS_DIR / "runtime_real_summary.csv", index=False)
 
 
 # ---------------------------------------------------------------------------
 # Suite R: Strict Zero-Leakage Outer 5-Fold CV Real-World Benchmarks + PDFs
 # ---------------------------------------------------------------------------
+
+def _rank_with_tiebreak(
+    scores: np.ndarray,
+    rng: np.random.RandomState,
+    secondary: np.ndarray | None = None,
+) -> tuple[list[int], int]:
+    """Deterministic unbiased ranking breaking exact score ties via secondary score then fold RNG."""
+    sc = np.asarray(scores, dtype=float)
+    p = len(sc)
+    tie_noise = rng.permutation(p)
+    if secondary is not None:
+        sec = np.asarray(secondary, dtype=float)
+        order = sorted(range(p), key=lambda i: (-sc[i], -sec[i], tie_noise[i]))
+    else:
+        order = sorted(range(p), key=lambda i: (-sc[i], tie_noise[i]))
+    top30 = sc[order[: min(30, p)]]
+    # Count features in top-30 that share a primary score with at least one other feature in the full vector
+    n_tied_top30 = int(sum(np.sum(np.isclose(sc, val, atol=1e-12, rtol=0.0)) > 1 for val in top30))
+    return order, n_tied_top30
+
 
 def _eval_one_real_fold(
     ds_name: str,
@@ -551,60 +684,165 @@ def _eval_one_real_fold(
 ):
     """Run all selectors STRICTLY on (X[tr], y[tr]) and evaluate out-of-sample on (X[te], y[te])."""
     seed = 42 + fold_idx * 10
+    rng_tie = np.random.RandomState(seed + 777)
     X_tr, y_tr = X[tr], y[tr]
     X_te, y_te = X[te], y[te]
     p = X_tr.shape[1]
     n_ep = 200 if ds_name == "Madelon" else 300
 
-    def _fit_score(Xtr_s, Xte_s) -> float:
+    def _fit_score(Xtr_s, ytr_s, Xte_s, yte_s) -> float:
+        if Xtr_s.shape[1] == 0:
+            if task == "classification":
+                vals, cnts = np.unique(ytr_s, return_counts=True)
+                maj = vals[int(np.argmax(cnts))]
+                return float(np.mean(yte_s == maj))
+            return 0.0
         if task == "classification":
             clf = make_pipeline(StandardScaler(), SVC(kernel="rbf", C=1.0, gamma="scale"))
-            clf.fit(Xtr_s, y_tr)
-            return float(accuracy_score(y_te, clf.predict(Xte_s)))
+            clf.fit(Xtr_s, ytr_s)
+            return float(accuracy_score(yte_s, clf.predict(Xte_s)))
         else:
             reg = TransformedTargetRegressor(
                 regressor=make_pipeline(StandardScaler(), SVR(kernel="rbf", C=1.0, gamma="scale")),
                 transformer=StandardScaler(),
             )
-            reg.fit(Xtr_s, y_tr)
-            return float(r2_score(y_te, reg.predict(Xte_s)))
+            reg.fit(Xtr_s, ytr_s)
+            return float(r2_score(yte_s, reg.predict(Xte_s)))
 
-    base_score = _fit_score(X_tr, X_te)
+    base_score = _fit_score(X_tr, y_tr, X_te, y_te)
+
+    # Inner 3-fold splits strictly inside outer training fold for unbiased k selection
+    inner_splitter = (
+        StratifiedKFold(n_splits=3, shuffle=True, random_state=seed)
+        if task == "classification"
+        else KFold(n_splits=3, shuffle=True, random_state=seed)
+    )
+    inner_splits = list(inner_splitter.split(X_tr, y_tr))
 
     # Fit EVERY feature selector strictly inside the training fold (ZERO data leakage)
     rankings: dict[str, list[int]] = {}
+    selected_sets: dict[str, list[int]] = {}
+    n_nontrivial: dict[str, int] = {}
+    n_tied_top30: dict[str, int] = {}
+
     res_a = CATSSelector(n_features=p, n_episodes=n_ep, task=task, random_state=seed).fit_predict(X_tr, y_tr)
-    rankings["CATS"] = np.argsort(-res_a["theta"]).tolist()
-    rankings["FSTD"] = run_fstd_fixed(X_tr, y_tr, task=task, n_episodes=n_ep, seed=seed)["ranking"]
-    rankings["FUSE"] = run_fuse(X_tr, y_tr, task=task, n_iterations=n_ep, seed=seed)["ranking"]
+    rk_a, tie_a = _rank_with_tiebreak(res_a["theta"], rng_tie, secondary=res_a["alpha"] - res_a["beta"])
+    rankings["CATS"] = rk_a
+    selected_sets["CATS"] = list(res_a["selected_features"])
+    n_nontrivial["CATS"] = int(np.sum(res_a["theta"] > 0.5))
+    n_tied_top30["CATS"] = tie_a
+
+    res_fstd = run_fstd_fixed(X_tr, y_tr, task=task, n_episodes=n_ep, seed=seed)
+    rk_fstd, tie_fstd = _rank_with_tiebreak(res_fstd["scores"], rng_tie)
+    rankings["FSTD"] = rk_fstd
+    selected_sets["FSTD"] = list(res_fstd["selected_features"])
+    n_nontrivial["FSTD"] = int(np.sum(res_fstd["scores"] > 0.0))
+    n_tied_top30["FSTD"] = tie_fstd
+
+    res_fuse = run_fuse(X_tr, y_tr, task=task, n_iterations=n_ep, seed=seed)
+    rk_fuse, tie_fuse = _rank_with_tiebreak(res_fuse["scores"], rng_tie)
+    rankings["FUSE"] = rk_fuse
+    selected_sets["FUSE"] = list(res_fuse["selected_features"])
+    n_nontrivial["FUSE"] = int(np.sum(res_fuse["scores"] > -1e8))
+    n_tied_top30["FUSE"] = tie_fuse
+
     if task == "classification":
-        rankings["TVS-RF"] = run_tvs_rf(X_tr, y_tr, task=task, n_iter=n_ep, seed=seed)["ranking"]
+        res_tvs = run_tvs_rf(X_tr, y_tr, task=task, n_iter=n_ep, seed=seed)
+        rk_tvs, tie_tvs = _rank_with_tiebreak(res_tvs["scores"], rng_tie)
+        rankings["TVS-RF"] = rk_tvs
+        selected_sets["TVS-RF"] = list(res_tvs["selected_features"])
+        n_nontrivial["TVS-RF"] = int(np.sum(res_tvs["scores"] > 0.5))
+        n_tied_top30["TVS-RF"] = tie_tvs
+
     l1_name = "LASSO" if task == "regression" else "L1-Logistic"
-    rankings[l1_name] = run_lasso_or_l1_logistic(X_tr, y_tr, task=task, seed=seed)["ranking"]
-    rankings["RF"] = run_random_forest(X_tr, y_tr, task=task, seed=seed)["ranking"]
+    res_l1 = run_lasso_or_l1_logistic(X_tr, y_tr, task=task, seed=seed)
+    rk_l1, tie_l1 = _rank_with_tiebreak(res_l1["scores"], rng_tie)
+    rankings[l1_name] = rk_l1
+    selected_sets[l1_name] = list(res_l1["selected_features"])
+    n_nontrivial[l1_name] = int(np.sum(res_l1["scores"] > 1e-8))
+    n_tied_top30[l1_name] = tie_l1
+
+    res_rf = run_random_forest(X_tr, y_tr, task=task, seed=seed)
+    rk_rf, tie_rf = _rank_with_tiebreak(res_rf["scores"], rng_tie)
+    rankings["RF"] = rk_rf
+    selected_sets["RF"] = list(res_rf["selected_features"])
+    n_nontrivial["RF"] = int(np.sum(res_rf["scores"] > 1e-8))
+    n_tied_top30["RF"] = tie_rf
 
     if task == "regression":
         rr = run_r_bart_sslasso(X_tr, y_tr, methods=("DART", "SSLASSO", "TVS_BART"), seed=seed)
-        rankings["DART"] = rr["DART"]["ranking"]
-        rankings["SSLASSO"] = rr["SSLASSO"]["ranking"]
-        rankings["TVS-BART"] = rr["TVS_BART"]["ranking"]
+        for m_key, m_lbl, thr in [("DART", "DART", 1e-8), ("SSLASSO", "SSLASSO", 1e-8), ("TVS_BART", "TVS-BART", 0.5)]:
+            rk_r, tie_r = _rank_with_tiebreak(rr[m_key]["scores"], rng_tie)
+            rankings[m_lbl] = rk_r
+            selected_sets[m_lbl] = list(rr[m_key]["selected_features"])
+            n_nontrivial[m_lbl] = int(np.sum(rr[m_key]["scores"] > thr))
+            n_tied_top30[m_lbl] = tie_r
 
     fold_curves: dict[str, np.ndarray] = {}
+    auto_perf: dict[str, float] = {}
+    inner_perf: dict[str, float] = {}
+    inner_k_star: dict[str, int] = {}
+
     for m in methods:
         rk = rankings[m]
         arr = np.zeros(len(k_grid), dtype=float)
         for ki, k in enumerate(k_grid):
             idx = rk[:k]
-            arr[ki] = _fit_score(X_tr[:, idx], X_te[:, idx])
+            arr[ki] = _fit_score(X_tr[:, idx], y_tr, X_te[:, idx], y_te)
         fold_curves[m] = arr
 
-    return base_score, fold_curves
+        # 1. Automatic thresholded subset evaluation (zero k-tuning)
+        sel_idx = selected_sets[m]
+        auto_perf[m] = _fit_score(X_tr[:, sel_idx], y_tr, X_te[:, sel_idx], y_te)
+
+        # 2. Inner-CV tuned k selection strictly inside X_tr, evaluated once on X_te
+        best_in_sc = -1e18
+        best_in_k = k_grid[0]
+        for k in k_grid:
+            idx = rk[:k]
+            in_scores = [
+                _fit_score(X_tr[itr][:, idx], y_tr[itr], X_tr[iva][:, idx], y_tr[iva])
+                for itr, iva in inner_splits
+            ]
+            mean_in = float(np.mean(in_scores))
+            if mean_in > best_in_sc:
+                best_in_sc = mean_in
+                best_in_k = k
+        inner_k_star[m] = int(best_in_k)
+        inner_perf[m] = float(arr[k_grid.index(best_in_k)])
+
+    return {
+        "fold": fold_idx,
+        "base_score": base_score,
+        "curves": fold_curves,
+        "auto_perf": auto_perf,
+        "selected_sets": selected_sets,
+        "inner_perf": inner_perf,
+        "inner_k_star": inner_k_star,
+        "n_nontrivial": n_nontrivial,
+        "n_tied_top30": n_tied_top30,
+        "rankings_top30": {m: rankings[m][:30] for m in methods},
+    }
+
+
+def _mean_pairwise_jaccard(sets_list: list[list[int]]) -> float:
+    n = len(sets_list)
+    if n < 2:
+        return 1.0
+    vals = []
+    for i in range(n):
+        si = set(sets_list[i])
+        for j in range(i + 1, n):
+            sj = set(sets_list[j])
+            uni = len(si | sj)
+            vals.append(1.0 if uni == 0 else len(si & sj) / uni)
+    return float(np.mean(vals))
 
 
 def run_suite_real(n_jobs: int = 5):
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     FIGS_DIR.mkdir(parents=True, exist_ok=True)
-    print("\n[Suite R] Strict Zero-Leakage Outer 5-Fold CV Real-World Evaluation...", flush=True)
+    print("\n[Suite R] Upgraded Strict Zero-Leakage Outer 5-Fold CV Real-World Evaluation...", flush=True)
 
     datasets = [
         ("Madelon", load_madelon(), "classification", "Madelon.pdf", "Out-of-Sample Accuracy (SVM-RBF)"),
@@ -616,6 +854,8 @@ def run_suite_real(n_jobs: int = 5):
     max_k = 30
     all_curve_rows = []
     all_best_rows = []
+    all_auto_inner_rows = []
+    all_fold_rows = []
 
     for ds_name, (X, y), task, fig_name, ylabel in datasets:
         p = X.shape[1]
@@ -639,9 +879,9 @@ def run_suite_real(n_jobs: int = 5):
             for fi, (tr, te) in enumerate(splits)
         )
 
-        baselines = np.array([fo[0] for fo in fold_outputs], dtype=float)
+        baselines = np.array([fo["base_score"] for fo in fold_outputs], dtype=float)
         curves = {
-            m: np.vstack([fo[1][m] for fo in fold_outputs]) for m in methods
+            m: np.vstack([fo["curves"][m] for fo in fold_outputs]) for m in methods
         }
 
         base_mean = float(baselines.mean())
@@ -664,15 +904,69 @@ def run_suite_real(n_jobs: int = 5):
                 {
                     "dataset": ds_name,
                     "method": m,
-                    "best_mean": float(means[best_i]),
-                    "best_std": float(stds[best_i]),
-                    "optimal_k": int(k_grid[best_i]),
+                    "mean_k15": float(means[: min(15, len(means))].mean()),
+                    "mean_k30": float(means.mean()),
+                    "curve_peak_mean": float(means[best_i]),
+                    "curve_peak_std": float(stds[best_i]),
+                    "curve_peak_k": int(k_grid[best_i]),
                     "baseline": base_mean,
                     "baseline_std": base_std,
                 }
             )
+
+            auto_vals = np.array([fo["auto_perf"][m] for fo in fold_outputs], dtype=float)
+            sel_lists = [fo["selected_sets"][m] for fo in fold_outputs]
+            auto_ks = np.array([len(s) for s in sel_lists], dtype=float)
+            jaccard = _mean_pairwise_jaccard(sel_lists)
+            inner_vals = np.array([fo["inner_perf"][m] for fo in fold_outputs], dtype=float)
+            inner_ks = np.array([fo["inner_k_star"][m] for fo in fold_outputs], dtype=float)
+            nontriv = np.array([fo["n_nontrivial"][m] for fo in fold_outputs], dtype=float)
+            tied30 = np.array([fo["n_tied_top30"][m] for fo in fold_outputs], dtype=float)
+
+            all_auto_inner_rows.append(
+                {
+                    "dataset": ds_name,
+                    "method": m,
+                    "auto_mean": float(auto_vals.mean()),
+                    "auto_std": float(auto_vals.std(ddof=1)),
+                    "auto_k_mean": float(auto_ks.mean()),
+                    "auto_k_std": float(auto_ks.std(ddof=1)),
+                    "jaccard_stability": jaccard,
+                    "inner_cv_mean": float(inner_vals.mean()),
+                    "inner_cv_std": float(inner_vals.std(ddof=1)),
+                    "inner_k_mean": float(inner_ks.mean()),
+                    "inner_k_std": float(inner_ks.std(ddof=1)),
+                    "n_nontrivial_mean": float(nontriv.mean()),
+                    "n_tied_top30_mean": float(tied30.mean()),
+                    "baseline": base_mean,
+                    "baseline_std": base_std,
+                }
+            )
+
+            for fo in fold_outputs:
+                all_fold_rows.append(
+                    {
+                        "dataset": ds_name,
+                        "method": m,
+                        "fold": fo["fold"],
+                        "baseline": fo["base_score"],
+                        "auto_perf": fo["auto_perf"][m],
+                        "auto_k": len(fo["selected_sets"][m]),
+                        "auto_selected": ",".join(map(str, fo["selected_sets"][m])),
+                        "inner_cv_perf": fo["inner_perf"][m],
+                        "inner_k_star": fo["inner_k_star"][m],
+                        "n_nontrivial": fo["n_nontrivial"][m],
+                        "n_tied_top30": fo["n_tied_top30"][m],
+                        "ranking_top30": ",".join(map(str, fo["rankings_top30"][m])),
+                        "curve_k1_to_30": ",".join(f"{v:.6f}" for v in fo["curves"][m]),
+                    }
+                )
+
             print(
-                f"    {m:12s}: best={means[best_i]:.4f} +- {stds[best_i]:.4f} (k={k_grid[best_i]})",
+                f"    {m:12s}: Auto={auto_vals.mean():.4f}+-{auto_vals.std(ddof=1):.4f} "
+                f"(|S|={auto_ks.mean():.1f}, J={jaccard:.2f}) | "
+                f"InnerCV={inner_vals.mean():.4f}+-{inner_vals.std(ddof=1):.4f} (k={inner_ks.mean():.1f}) | "
+                f"Peak={means[best_i]:.4f} (k={k_grid[best_i]}) | Ties30={tied30.mean():.1f}",
                 flush=True,
             )
 
@@ -745,6 +1039,8 @@ def run_suite_real(n_jobs: int = 5):
 
     pd.DataFrame(all_curve_rows).to_csv(RESULTS_DIR / "real_curves.csv", index=False)
     pd.DataFrame(all_best_rows).to_csv(RESULTS_DIR / "real_best_summary.csv", index=False)
+    pd.DataFrame(all_auto_inner_rows).to_csv(RESULTS_DIR / "real_auto_inner_summary.csv", index=False)
+    pd.DataFrame(all_fold_rows).to_csv(RESULTS_DIR / "real_fold_details.csv", index=False)
 
 
 def main():
@@ -752,6 +1048,7 @@ def main():
     parser.add_argument("--suite", choices=["S1", "S1_tvsbart", "S2", "S3", "S4", "A", "B", "B_real", "R", "all"], required=True)
     parser.add_argument("--part", default="all")
     parser.add_argument("--n_jobs", type=int, default=8)
+    parser.add_argument("--single_thread", action="store_true")
     args = parser.parse_args()
 
     if args.suite in ("S1", "all"):
@@ -765,7 +1062,7 @@ def main():
     if args.suite in ("S4", "all"):
         run_suite_s4(args.part, args.n_jobs)
     if args.suite in ("A", "all"):
-        run_suite_a(args.part)
+        run_suite_a(args.part, args.n_jobs)
     if args.suite in ("B", "all"):
         run_suite_b()
     if args.suite == "B_real":

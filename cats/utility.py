@@ -53,6 +53,9 @@ class SubsetUtility:
         task: str = "regression",
         mode: str = "hierarchical_ebic",
         ebic_gamma: float = 0.35,
+        nl_block_scale: float = 0.5,
+        inter_pen_factor: float = 0.6,
+        lam_scale: float = 1.0,
         max_inter_k: int = 10,
         max_n: int = 2000,
         estimator_C: float = 0.05,
@@ -60,6 +63,14 @@ class SubsetUtility:
     ):
         X = np.asarray(X, dtype=float)
         y = np.asarray(y)
+        if X.ndim != 2:
+            raise ValueError(f"X must be 2-dimensional, got shape {X.shape}")
+        if y.ndim != 1 or len(y) != X.shape[0]:
+            raise ValueError(f"y must be 1D with length {X.shape[0]}, got shape {y.shape}")
+        if X.shape[0] < 2 or X.shape[1] < 1:
+            raise ValueError(f"Need at least n>=2 and p>=1, got shape {X.shape}")
+        if not np.all(np.isfinite(X)):
+            raise ValueError("X contains NaN or infinite values.")
         n_orig, p = X.shape
 
         rng = np.random.RandomState(random_state)
@@ -81,13 +92,18 @@ class SubsetUtility:
             X_use = X
             y_use = y
 
+        self.n_orig = n_orig
         self.n, self.p = X_use.shape
         self.task = task
         self.mode = mode
-        self.ebic_gamma = ebic_gamma
-        self.max_inter_k = max_inter_k
-        self.estimator_C = estimator_C
-        self.random_state = random_state
+        self.ebic_gamma = float(ebic_gamma)
+        self.nl_block_scale = float(nl_block_scale)
+        self.inter_pen_factor = float(inter_pen_factor)
+        self.lam_scale = float(lam_scale)
+        self.max_inter_k = int(max_inter_k)
+        self.max_n = int(max_n)
+        self.estimator_C = float(estimator_C)
+        self.random_state = int(random_state)
 
         # Raw arrays kept for strict in-fold scaling in CV modes
         self.X_raw = X_use
@@ -129,11 +145,14 @@ class SubsetUtility:
         self.mse0 = float(np.sum(self.Y ** 2)) / (self.n * self.n_out)
         self.log_mse0 = float(np.log(max(self.mse0, 1e-12)))
 
-        # Chen & Chen (2008) EBIC per-feature penalty
+        # EBIC-inspired per-feature and nonlinear block penalties
         self.ebic_per_feat = (
             np.log(self.n) + 2.0 * self.ebic_gamma * np.log(max(self.p, 2))
         ) / self.n
-        self.nl_block_pen = 0.5 * np.log(self.n) / self.n
+        self.nl_block_pen = self.nl_block_scale * np.log(self.n) / self.n
+        self._lam1 = tuple(l * self.lam_scale for l in (1e-3, 0.1, 1.0, 10.0, 50.0))
+        self._lam2 = tuple(l * self.lam_scale for l in (0.05, 0.5, 5.0, 25.0))
+        self._lam3 = tuple(l * self.lam_scale for l in (0.1, 1.0, 10.0, 50.0))
 
         # Precomputed CV splits for legacy CV modes (strictly in-fold standardized)
         self._cv_splits = None
@@ -248,11 +267,11 @@ class SubsetUtility:
             return val
 
         X_lin = self.X[:, idx]
-        best_score = self._ridge_loo_log_gain(X_lin, (1e-3, 0.1, 1.0, 10.0, 50.0))
+        best_score = self._ridge_loo_log_gain(X_lin, self._lam1)
 
         if self.mode in ("poly2_ebic", "hierarchical_ebic"):
             X_add = np.hstack([X_lin, self.X2[:, idx]])
-            gain_add = self._ridge_loo_log_gain(X_add, (0.05, 0.5, 5.0, 25.0))
+            gain_add = self._ridge_loo_log_gain(X_add, self._lam2)
             score_add = gain_add - k * self.nl_block_pen
             if score_add > best_score:
                 best_score = score_add
@@ -265,8 +284,8 @@ class SubsetUtility:
                 X_inter = X_lin[:, iu[0]] * X_lin[:, iu[1]]
                 X_full = np.hstack([X_add, X_inter])
                 n_extra = k + X_inter.shape[1]
-                gain_full = self._ridge_loo_log_gain(X_full, (0.1, 1.0, 10.0, 50.0))
-                score_full = gain_full - 0.6 * n_extra * self.nl_block_pen
+                gain_full = self._ridge_loo_log_gain(X_full, self._lam3)
+                score_full = gain_full - self.inter_pen_factor * n_extra * self.nl_block_pen
                 if score_full > best_score:
                     best_score = score_full
 

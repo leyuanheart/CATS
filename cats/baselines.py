@@ -28,8 +28,6 @@ from sklearn.preprocessing import StandardScaler
 
 from .utility import SubsetUtility
 
-warnings.filterwarnings("ignore")
-
 import shutil
 
 
@@ -462,19 +460,23 @@ def run_lasso_or_l1_logistic(
     Xs = StandardScaler().fit_transform(X)
 
     if task == "regression":
-        model = LassoCV(cv=5, random_state=seed, max_iter=3000)
-        model.fit(Xs, y)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            model = LassoCV(cv=5, random_state=seed, max_iter=3000)
+            model.fit(Xs, y)
         scores = np.abs(model.coef_)
     else:
-        model = LogisticRegressionCV(
-            cv=5,
-            penalty="l1",
-            solver="liblinear",
-            Cs=np.logspace(-2, 0.5, 8),
-            random_state=seed,
-            max_iter=500,
-        )
-        model.fit(Xs, y)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            model = LogisticRegressionCV(
+                cv=5,
+                penalty="l1",
+                solver="liblinear",
+                Cs=np.logspace(-2, 0.5, 8),
+                random_state=seed,
+                max_iter=500,
+            )
+            model.fit(Xs, y)
         coef = np.asarray(model.coef_)
         scores = np.max(np.abs(coef), axis=0) if coef.ndim == 2 else np.abs(coef)
 
@@ -577,24 +579,34 @@ def run_r_bart_sslasso(
                 ]
                 proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
                 if proc.returncode == 0 and os.path.exists(out_path):
-                    ok = True
-                    break
-                last_err = (
-                    f"rc={proc.returncode}, stderr={proc.stderr[:300]!r}, "
-                    f"stdout_tail={proc.stdout[-300:]!r}"
-                )
+                    grp_parsed: Dict[str, str] = {}
+                    with open(out_path, "r", encoding="utf-8") as fh:
+                        for line in fh:
+                            if "=" in line:
+                                k, v = line.strip().split("=", 1)
+                                grp_parsed[k] = v
+                    failed_m = [
+                        (m, grp_parsed.get(f"{m}_ERR", "unknown error"))
+                        for m in grp
+                        if grp_parsed.get(f"{m}_STATUS", "OK") != "OK"
+                    ]
+                    if not failed_m:
+                        parsed.update(grp_parsed)
+                        ok = True
+                        break
+                    last_err = f"R method error(s): {failed_m}"
+                else:
+                    last_err = (
+                        f"rc={proc.returncode}, stderr={proc.stderr[:300]!r}, "
+                        f"stdout_tail={proc.stdout[-300:]!r}"
+                    )
             if not ok:
                 raise RuntimeError(f"R baseline ({','.join(grp)}) failed: {last_err}")
-
-            with open(out_path, "r", encoding="utf-8") as fh:
-                for line in fh:
-                    if "=" in line:
-                        k, v = line.strip().split("=", 1)
-                        parsed[k] = v
 
     results: Dict[str, dict] = {}
     for m in methods:
         t_val = float(parsed.get(f"{m}_TIME", "0.0"))
+        status = parsed.get(f"{m}_STATUS", "OK")
         sel_str = parsed.get(f"{m}_SEL", "").strip()
         sel = [int(s) for s in sel_str.split(",") if s] if sel_str else []
         sc_str = parsed.get(f"{m}_SCORES", "").strip()
@@ -609,5 +621,6 @@ def run_r_bart_sslasso(
             "scores": scores,
             "ranking": ranking,
             "time": t_val,
+            "status": status,
         }
     return results

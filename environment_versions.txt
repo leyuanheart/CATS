@@ -1,0 +1,14 @@
+# Exact Software & Hardware Environment for Reproducibility
+OS: Windows-10-10.0.19045-SP0
+CPU: Hygon C86 3250 (AMD64 Family 24 Model 1 Stepping 1, 8 cores / 16 threads)
+Python: 3.12.11
+NumPy: 2.3.3
+SciPy: 1.16.2
+scikit-learn: 1.7.2
+pandas: 2.3.3
+matplotlib: 3.10.6
+joblib: 1.5.2
+BLAS: blas 3.9.0 (single-threaded via OMP/OPENBLAS/MKL/NUMEXPR_NUM_THREADS=1 during sequential timing)
+R: 3.6.3
+BART: 2.9.9
+SSLASSO: 1.2.3

@@ -32,6 +32,7 @@ lines_out <- c()
 if ("DART" %in% methods) {
   set.seed(seed)
   t0 <- proc.time()[3]
+  err_msg <- ""
   fit <- tryCatch({
     BART::wbart(
       x.train = X,
@@ -42,19 +43,26 @@ if ("DART" %in% methods) {
       sparse = TRUE,
       printevery = 100000
     )
-  }, error = function(e) NULL)
+  }, error = function(e) {
+    err_msg <<- gsub("[\r\n]+", " ", conditionMessage(e))
+    NULL
+  })
   elapsed <- as.numeric(proc.time()[3] - t0)
   if (!is.null(fit)) {
     # Posterior inclusion probability (PIP): fraction of posterior draws using feature j
     pip <- as.numeric(colMeans(fit$varcount > 0))
     sel <- which(pip > 0.5) - 1L  # 0-based indices for Python
     scores <- pip
+    status <- "OK"
   } else {
     sel <- integer(0)
     scores <- rep(0, p)
+    status <- "ERROR"
   }
   lines_out <- c(
     lines_out,
+    paste0("DART_STATUS=", status),
+    paste0("DART_ERR=", err_msg),
     paste0("DART_TIME=", sprintf("%.6f", elapsed)),
     paste0("DART_SEL=", paste(sel, collapse = ",")),
     paste0("DART_SCORES=", paste(sprintf("%.6f", scores), collapse = ","))
@@ -64,20 +72,28 @@ if ("DART" %in% methods) {
 if ("SSLASSO" %in% methods) {
   set.seed(seed)
   t0 <- proc.time()[3]
+  err_msg <- ""
   fit <- tryCatch({
     SSLASSO::SSLASSO(X, y, lambda0 = seq(0.1, 100, length = 10), lambda1 = 0.1)
-  }, error = function(e) NULL)
+  }, error = function(e) {
+    err_msg <<- gsub("[\r\n]+", " ", conditionMessage(e))
+    NULL
+  })
   elapsed <- as.numeric(proc.time()[3] - t0)
   if (!is.null(fit)) {
     beta <- as.numeric(fit$beta[, ncol(fit$beta)])
     sel <- which(abs(beta) > 1e-8) - 1L  # 0-based
     scores <- abs(beta)
+    status <- "OK"
   } else {
     sel <- integer(0)
     scores <- rep(0, p)
+    status <- "ERROR"
   }
   lines_out <- c(
     lines_out,
+    paste0("SSLASSO_STATUS=", status),
+    paste0("SSLASSO_ERR=", err_msg),
     paste0("SSLASSO_TIME=", sprintf("%.6f", elapsed)),
     paste0("SSLASSO_SEL=", paste(sel, collapse = ",")),
     paste0("SSLASSO_SCORES=", paste(sprintf("%.6f", scores), collapse = ","))
@@ -87,6 +103,7 @@ if ("SSLASSO" %in% methods) {
 if ("TVS_BART" %in% methods) {
   set.seed(seed)
   t0 <- proc.time()[3]
+  err_msg <- ""
   fit <- tryCatch({
     TVS(
       Y = y,
@@ -100,18 +117,25 @@ if ("TVS_BART" %in% methods) {
       b = 1,
       binary_reward = TRUE
     )
-  }, error = function(e) NULL)
+  }, error = function(e) {
+    err_msg <<- gsub("[\r\n]+", " ", conditionMessage(e))
+    NULL
+  })
   elapsed <- as.numeric(proc.time()[3] - t0)
   if (!is.null(fit)) {
     prob <- as.numeric(posterior(fit))
     sel <- which(prob > 0.5) - 1L  # 0-based
     scores <- prob
+    status <- "OK"
   } else {
     sel <- integer(0)
     scores <- rep(0, p)
+    status <- "ERROR"
   }
   lines_out <- c(
     lines_out,
+    paste0("TVS_BART_STATUS=", status),
+    paste0("TVS_BART_ERR=", err_msg),
     paste0("TVS_BART_TIME=", sprintf("%.6f", elapsed)),
     paste0("TVS_BART_SEL=", paste(sel, collapse = ",")),
     paste0("TVS_BART_SCORES=", paste(sprintf("%.6f", scores), collapse = ","))

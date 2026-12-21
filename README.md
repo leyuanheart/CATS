@@ -11,9 +11,9 @@ Official Python/R implementation and reproducibility suite for the paper:
 
 **CATS** (**C**ounterfactual **A**dvantage-guided **T**hompson **S**ampling) is a unified sequential feature selection framework for high-dimensional regression and classification ($p \ge 100$ and $p > n$). It resolves three structural bottlenecks of existing Markov decision process (MDP) and Bayesian bandit selectors:
 
-1. **Closed-Form Hierarchical Orthogonalized Ridge LOOCV-EBIC Utility (`cats/utility.py`)**: Evaluates linear, orthogonalized additive quadratic, and pairwise interaction bases via exact spectral leave-one-out cross-validation regularized by the extended Bayesian information criterion (EBIC), eliminating repeated $K$-fold refitting.
-2. **Safe Committed Transitions & Bounded Synergy Lookahead (`cats/selectors.py`)**: Prevents noise contamination along sequential trajectories while uncovering pure multi-way interactions (such as zero-main-effect XOR pairs) through bounded speculative lookahead ($W=5$) and backward passenger pruning.
-3. **Episodic Counterfactual Leave-One-Out Advantage & Coverage-Gated Dual Early Stopping**: Replaces decaying one-step TD-error signs with an order-invariant terminal counterfactual LOO advantage $A_{\mathrm{CF}}(f; s_L) = \mathcal{M}(s_L) - \mathcal{M}(s_L \setminus \{f\})$ that prevents TD reward collapse and eliminates strongly collinear proxy features.
+1. **Closed-Form EBIC-Inspired Hierarchical Orthogonalized Ridge LOOCV Utility (`cats/utility.py`)**: Evaluates linear, orthogonalized additive quadratic, and pairwise interaction bases via exact fixed-design spectral leave-one-out cross-validation with EBIC-inspired complexity penalties (and stratified/uniform working subsample cap `max_n=2000`), eliminating repeated $K$-fold refitting.
+2. **Safe Committed Transitions & Bounded Synergy Lookahead (`cats/selectors.py`)**: Prevents noise contamination along sequential trajectories while uncovering pure pairwise interactions (such as zero-main-effect XOR pairs) through bounded speculative lookahead ($W=5$) and backward passenger pruning.
+3. **Episodic Counterfactual Leave-One-Out Advantage & Coverage-Gated Dual Early Stopping**: Replaces decaying one-step TD-error signs with an episodic counterfactual LOO advantage $A_{\mathrm{CF}}(f; s_L) = \mathcal{M}(s_L) - \mathcal{M}(s_L \setminus \{f\})$ (order-invariant conditional on $s_L$) that avoids TD reward collapse and strongly suppresses collinear proxy features.
 
 ---
 
@@ -46,6 +46,7 @@ CATS/
 │   └── test_cats.py           # Automated pytest unit and smoke test suite
 ├── pyproject.toml             # PEP 621 package configuration
 ├── requirements.txt           # Python dependencies
+├── environment_versions.txt   # Exact pinned software & BLAS versions used for paper tables
 └── LICENSE                    # MIT License
 ```
 
@@ -113,13 +114,17 @@ python benchmarks/run_benchmarks.py --suite S2 --part all --n_jobs 8   # Table 3
 python benchmarks/run_benchmarks.py --suite S3 --part all --n_jobs 8   # Tables 3.3 & 3.4: Friedman D3, Redundant D5, Pure-XOR D6
 python benchmarks/run_benchmarks.py --suite S4 --part all --n_jobs 8   # Tables B.2 & B.3: Binary D4 & Large-Sample Consistency
 
-# Ablation Studies & Unloaded Single-Core Wall-Clock Runtimes (strictly sequential)
-python benchmarks/run_benchmarks.py --suite A --part all               # Tables 3.5 & 3.6: Early-Stopping, Mechanism & Utility Ablations
-python benchmarks/run_benchmarks.py --suite B --part all               # Table 3.7 (Synthetic Single-Core Runtimes)
-python benchmarks/run_benchmarks.py --suite B_real                     # Table 3.7 (Real-Data Single-Core Runtimes)
+# Ablation Studies, Sensitivity, Budget Checks & Strictly Single-Threaded Runtimes
+python benchmarks/run_benchmarks.py --suite A --part A_es              # Table 3.5: Early-Stopping & Coverage Ablation (single-threaded)
+python benchmarks/run_benchmarks.py --suite A --part A_mech            # Table 3.6(a): Decoupled Factorial Mechanism Ablation (single-threaded)
+python benchmarks/run_benchmarks.py --suite A --part A_util            # Table 3.6(b): Utility-Estimator Ablation
+python benchmarks/run_benchmarks.py --suite A --part A_sens --n_jobs 8 # Table B.4: Utility Hyperparameter Sensitivity
+python benchmarks/run_benchmarks.py --suite A --part A_budget --n_jobs 8 # Table B.5: Utility-Matched RL Budget Comparison
+python benchmarks/run_benchmarks.py --suite B --single_thread          # Table 3.7 (Synthetic Strictly Single-Threaded Runtimes, R=10)
+python benchmarks/run_benchmarks.py --suite B_real --single_thread     # Table 3.7 (Real-Data Strictly Single-Threaded Runtimes)
 
 # Real-World High-Dimensional Outer 5-Fold CV Benchmarks & Vector Figures
-python benchmarks/run_benchmarks.py --suite R --n_jobs 5               # Table 4.2 & Figure 4.1
+python benchmarks/run_benchmarks.py --suite R --n_jobs 5               # Tables 4.2 & 4.3 (Auto-Selection, Inner-CV, Curves, Fold Details) & Figure 4.1
 python benchmarks/plot_real_figures.py                                 # Regenerate Figure 4.1 PDFs directly from results/real_curves.csv
 ```
 

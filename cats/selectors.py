@@ -3,15 +3,12 @@
 from __future__ import annotations
 
 import time
-import warnings
 from typing import Optional, Tuple
 
 import numpy as np
 from tqdm import tqdm
 
 from .utility import SubsetUtility
-
-warnings.filterwarnings("ignore")
 
 __all__ = ["CATSSelector"]
 
@@ -23,7 +20,7 @@ class CATSSelector:
     1. Exact closed-form Hierarchical LOOCV-EBIC subset utility (linear, additive
        quadratic, and pairwise interactions; regression & multi-class classification).
     2. Value-Guided Thompson Sampling over a safe-transition MDP with bounded
-       speculative synergy lookahead (for pure multi-way interactions such as XOR).
+       speculative synergy lookahead (for pure pairwise interactions such as XOR).
     3. Zero-double-counting backward TD value updates (terminal value V(s_L) = 0).
     4. Non-collapsing episodic Counterfactual Leave-One-Out (LOO) Advantage
        ``A_CF(f; s_L) = M(s_L) - M(s_L \\ {f})`` for Beta-Bernoulli posterior updates.
@@ -40,12 +37,17 @@ class CATSSelector:
         beta_prior: Tuple[float, float] = (1.0, 1.0),
         random_state: int = 42,
         max_episode_steps: int = 25,
+        max_probes_per_episode: Optional[int] = None,
         early_stopping_patience: Optional[int] = 30,
         within_episode_patience: Optional[int] = None,
         min_coverage_pulls: int = 2,
         lookahead_window: int = 5,
         q_blend: float = 0.25,
         ebic_gamma: float = 0.35,
+        nl_block_scale: float = 0.5,
+        inter_pen_factor: float = 0.6,
+        lam_scale: float = 1.0,
+        max_n: int = 2000,
         utility_mode: str = "hierarchical_ebic",
         credit_mode: str = "counterfactual",
         estimator_C: float = 0.05,
@@ -92,12 +94,19 @@ class CATSSelector:
         self.beta_prior = beta_prior
         self.random_state = int(random_state)
         self.max_episode_steps = int(max_episode_steps)
+        self.max_probes_per_episode = (
+            None if max_probes_per_episode is None else int(max_probes_per_episode)
+        )
         self.early_stopping_patience = early_stopping_patience
         self.within_episode_patience = within_episode_patience
         self.min_coverage_pulls = int(min_coverage_pulls)
         self.lookahead_window = int(lookahead_window)
         self.q_blend = float(q_blend)
         self.ebic_gamma = float(ebic_gamma)
+        self.nl_block_scale = float(nl_block_scale)
+        self.inter_pen_factor = float(inter_pen_factor)
+        self.lam_scale = float(lam_scale)
+        self.max_n = int(max_n)
         self.utility_mode = utility_mode
         self.credit_mode = credit_mode
         self.estimator_C = float(estimator_C)
@@ -114,16 +123,10 @@ class CATSSelector:
         self.elapsed_: float = 0.0
         self.best_subset_: Tuple[int, ...] = ()
         self.best_utility_: float = 0.0
-
-    def _effective_within_patience(self) -> Optional[int]:
-        if self.within_episode_patience is None:
-            return None
-        if self.within_episode_patience <= 0:
-            return max(5, int(np.ceil(np.sqrt(self.n_features) / 2.0)))
-        return int(self.within_episode_patience)
+        self.stop_reason_: str = "max_episodes"
 
     def fit(self, X, y, verbose: bool = False) -> "CATSSelector":
-        """Fit CATS 2.0 on ``(X, y)``."""
+        """Fit CATS on ``(X, y)``."""
         t0 = time.time()
         X_np = np.asarray(X, dtype=float)
         y_np = np.asarray(y)
@@ -137,20 +140,26 @@ class CATSSelector:
             task=self.task,
             mode=self.utility_mode,
             ebic_gamma=self.ebic_gamma,
+            nl_block_scale=self.nl_block_scale,
+            inter_pen_factor=self.inter_pen_factor,
+            lam_scale=self.lam_scale,
+            max_n=self.max_n,
             estimator_C=self.estimator_C,
             random_state=self.random_state,
         )
 
-        # Default dimension-scaled within-episode patience unless explicitly disabled (None) or set
+        # Default dimension-scaled within-episode patience unless explicitly disabled (<0) or set
         if self.within_episode_patience is None:
-            # Distinguish explicit disable vs default auto-scale via sentinel -1
             H_eff = max(5, int(np.ceil(np.sqrt(p) / 2.0)))
         elif self.within_episode_patience < 0:
-            H_eff = None  # Explicitly disabled (for No-ES / Across-Only ablations)
+            H_eff = None  # Explicitly disabled (uses explicit probe cap if configured)
         else:
             H_eff = int(self.within_episode_patience)
 
-        W_eff = self.lookahead_window if self.credit_mode == "counterfactual" else 1
+        # Decoupled lookahead window (orthogonal to credit_mode for clean factorial ablations)
+        W_eff = int(self.lookahead_window)
+        if W_eff < 1:
+            raise ValueError(f"lookahead_window must be >= 1, got {W_eff}")
 
         alpha = np.full(p, float(self.beta_prior[0]), dtype=float)
         beta = np.full(p, float(self.beta_prior[1]), dtype=float)
@@ -170,7 +179,8 @@ class CATSSelector:
             int(p * max(self.min_coverage_pulls, 1) / max(H_eff if H_eff else 10, 1)),
         )
 
-        iterator = tqdm(range(self.n_episodes), desc="CATS 2.0", disable=not verbose)
+        stop_reason = "max_episodes"
+        iterator = tqdm(range(self.n_episodes), desc="CATS", disable=not verbose)
         for ep in iterator:
             episodes_run += 1
             commit_key: Tuple[int, ...] = ()
@@ -188,12 +198,17 @@ class CATSSelector:
 
             no_impr_steps = 0
             max_st = min(self.max_episode_steps, p)
+            probe_cap = (
+                self.max_probes_per_episode
+                if self.max_probes_per_episode is not None
+                else (max_st if H_eff is None else None)
+            )
             ep_steps = 0
 
             while avail and len(commit_key) < max_st:
                 if H_eff is not None and no_impr_steps >= H_eff:
                     break
-                if H_eff is None and ep_steps >= max_st:
+                if probe_cap is not None and ep_steps >= probe_cap:
                     break
 
                 # Value-Guided Thompson Sampling
@@ -332,15 +347,17 @@ class CATSSelector:
             elif self.credit_mode == "immediate":
                 for f in commit_key:
                     alpha[f] += 1.0
-            else:  # legacy td_error (for ablation comparison)
-                for t, f in enumerate(accepted_actions):
+            else:  # legacy td_error (for ablation comparison; handles W>1 synergy commits cleanly)
+                for t, _f in enumerate(accepted_actions):
                     s_t = accepted_states[t]
                     s_n = accepted_next_states[t]
                     adv_td = accepted_rewards[t] + self.gamma * V.get(s_n, 0.0) - V.get(s_t, 0.0)
-                    if adv_td > 0.0:
-                        alpha[f] += 1.0
-                    else:
-                        beta[f] += 1.0
+                    added_feats = [feat for feat in s_n if feat not in s_t]
+                    for feat in added_feats:
+                        if adv_td > 0.0:
+                            alpha[feat] += 1.0
+                        else:
+                            beta[feat] += 1.0
 
             # Coverage-aware across-episode stability early stopping
             theta = alpha / (alpha + beta)
@@ -358,6 +375,7 @@ class CATSSelector:
                 self.early_stopping_patience is not None
                 and no_change >= self.early_stopping_patience
             ):
+                stop_reason = "stability"
                 break
 
         self.alpha_ = alpha
@@ -369,6 +387,7 @@ class CATSSelector:
         self.n_unique_evals_ = util.n_unique_evals
         self.best_subset_ = global_best_key
         self.best_utility_ = global_best_perf
+        self.stop_reason_ = stop_reason
         self.elapsed_ = time.time() - t0
         return self
 
@@ -385,6 +404,7 @@ class CATSSelector:
             "episodes_run": self.episodes_run_,
             "n_unique_evals": self.n_unique_evals_,
             "n_total_steps": self.n_total_steps_,
+            "stop_reason": self.stop_reason_,
         }
 
     def get_selected_features(self, threshold: float = 0.5) -> list[int]:
