@@ -21,13 +21,12 @@ from .datasets import (
     load_tecator,
 )
 from .metrics import evaluate_selected_set, evaluate_selection
-from .selectors import AGTSSelector, CATSSelector
+from .selectors import CATSSelector
 from .utility import SubsetUtility
 
 __version__ = "1.0.0"
 __all__ = [
     "CATSSelector",
-    "AGTSSelector",
     "SubsetUtility",
     "evaluate_selection",
     "evaluate_selected_set",

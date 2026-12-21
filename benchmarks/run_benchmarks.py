@@ -113,8 +113,8 @@ def _eval_one_seed_synth(dataset_name: str, gen_kind: str, n: int, p: int, task:
         )
 
     # 1. CATS
-    r_agts = CATSSelector(n_features=p, task=task, random_state=seed).fit_predict(X, y)
-    add_rec("CATS", r_agts["selected_features"], r_agts["time"])
+    r_cats = CATSSelector(n_features=p, task=task, random_state=seed).fit_predict(X, y)
+    add_rec("CATS", r_cats["selected_features"], r_cats["time"])
 
     # 2. FSTD (faithful bug-fixed)
     r_fstd = run_fstd_fixed(X, y, task=task, seed=seed)
@@ -449,8 +449,8 @@ def run_suite_b():
             X, y = get_xy(seed)
             p = X.shape[1]
             n_ep = 300
-            r_agts = CATSSelector(n_features=p, n_episodes=n_ep, task=task, random_state=seed).fit_predict(X, y)
-            recs.append({"dataset": ds_name, "method": "CATS", "run": i, "Time": r_agts["time"]})
+            r_cats = CATSSelector(n_features=p, n_episodes=n_ep, task=task, random_state=seed).fit_predict(X, y)
+            recs.append({"dataset": ds_name, "method": "CATS", "run": i, "Time": r_cats["time"]})
 
             r_fstd = run_fstd_fixed(X, y, task=task, n_episodes=n_ep, seed=seed)
             recs.append({"dataset": ds_name, "method": "FSTD", "run": i, "Time": r_fstd["time"]})
@@ -500,8 +500,8 @@ def run_suite_b_real():
         print(f"\n  {ds_name} (R={R})", flush=True)
         for i in range(R):
             seed = 2024 + i
-            r_agts = CATSSelector(n_features=p, n_episodes=n_ep, task=task, random_state=seed).fit_predict(X, y)
-            recs.append({"dataset": ds_name, "method": "CATS", "run": i, "Time": r_agts["time"]})
+            r_cats = CATSSelector(n_features=p, n_episodes=n_ep, task=task, random_state=seed).fit_predict(X, y)
+            recs.append({"dataset": ds_name, "method": "CATS", "run": i, "Time": r_cats["time"]})
 
             r_fstd = run_fstd_fixed(X, y, task=task, n_episodes=n_ep, seed=seed)
             recs.append({"dataset": ds_name, "method": "FSTD", "run": i, "Time": r_fstd["time"]})

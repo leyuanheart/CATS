@@ -13,7 +13,7 @@ from .utility import SubsetUtility
 
 warnings.filterwarnings("ignore")
 
-__all__ = ["CATSSelector", "AGTSSelector"]
+__all__ = ["CATSSelector"]
 
 
 class CATSSelector:
@@ -122,7 +122,7 @@ class CATSSelector:
             return max(5, int(np.ceil(np.sqrt(self.n_features) / 2.0)))
         return int(self.within_episode_patience)
 
-    def fit(self, X, y, verbose: bool = False) -> "AGTSSelector":
+    def fit(self, X, y, verbose: bool = False) -> "CATSSelector":
         """Fit CATS 2.0 on ``(X, y)``."""
         t0 = time.time()
         X_np = np.asarray(X, dtype=float)
@@ -391,7 +391,3 @@ class CATSSelector:
         if self.theta_ is None:
             raise RuntimeError("Call fit() before get_selected_features().")
         return np.where(self.theta_ > threshold)[0].tolist()
-
-
-# Backward-compatible alias
-AGTSSelector = CATSSelector
