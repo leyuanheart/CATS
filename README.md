@@ -58,7 +58,7 @@ CATS/
 Requires **Python >= 3.9**:
 
 ```bash
-git clone https://github.com/linxi0615-music/CATS.git
+git clone https://github.com/leyuanheart/CATS.git
 cd CATS
 pip install -e .
 ```
