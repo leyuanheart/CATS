@@ -383,7 +383,16 @@ def run_composite_and_td_diag(n_jobs: int = 8) -> None:
         ax.set_ylim(0.25, 1.03)
         ax.set_xlim(1, 150)
         ax.grid(True, linestyle="--", alpha=0.32)
-        ax.legend(loc="lower left", fontsize=8.0, frameon=True, framealpha=0.92)
+        ax.legend(
+            loc="lower right",
+            fontsize=6.7,
+            frameon=True,
+            framealpha=0.92,
+            borderpad=0.3,
+            labelspacing=0.25,
+            handlelength=1.8,
+            handletextpad=0.5,
+        )
     fig.tight_layout()
     out_pdf = FIGS_DIR / "td_collapse_diag.pdf"
     fig.savefig(out_pdf, format="pdf", bbox_inches="tight")
