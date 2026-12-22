@@ -17,7 +17,9 @@ DEFAULT_OUT = REPO_ROOT / "results" / "figures"
 PALETTE = {
     "CATS":        ("#D62728", "-",  "o", 2.4, 5.0, 10),
     "TVS-BART":    ("#17BECF", "-",  "D", 1.8, 4.0, 8),
+    "FSTD-H":      ("#1F77B4", "--", "s", 1.6, 3.8, 6),
     "FSTD":        ("#1F77B4", "--", "s", 1.6, 3.8, 6),
+    "FUSE-H":      ("#9467BD", "-.", "^", 1.5, 4.0, 5),
     "FUSE":        ("#9467BD", "-.", "^", 1.5, 4.0, 5),
     "TVS-RF":      ("#2CA02C", ":",  "d", 1.7, 4.2, 7),
     "L1-Logistic": ("#FF7F0E", "--", "v", 1.5, 4.0, 4),
@@ -31,25 +33,25 @@ SPECS = [
     (
         "Madelon", "Madelon.pdf", "Madelon ($n=2600, p=500$)",
         "Out-of-Sample Accuracy (SVM-RBF)", 500,
-        ["CATS", "FSTD", "FUSE", "TVS-RF", "L1-Logistic", "RF"],
+        ["CATS", "FSTD-H", "FUSE-H", "TVS-RF", "L1-Logistic", "RF"],
         (0.575, 0.885), "outside_top",
     ),
     (
         "LSVT Voice", "LSVT.pdf", "LSVT Voice ($n=126, p=307$)",
         "Out-of-Sample Accuracy (SVM-RBF)", 307,
-        ["CATS", "FSTD", "FUSE", "TVS-RF", "L1-Logistic", "RF"],
+        ["CATS", "FSTD-H", "FUSE-H", "TVS-RF", "L1-Logistic", "RF"],
         (0.675, 0.925), "lower right",
     ),
     (
         "PAH", "PAH.pdf", "PAH ($n=80, p=112$)",
         "Out-of-Sample $R^2$ (SVR-RBF)", 112,
-        ["CATS", "FSTD", "FUSE", "TVS-BART", "LASSO", "RF", "DART", "SSLASSO"],
-        (0.18, 0.64), "lower right",
+        ["CATS", "FSTD-H", "FUSE-H", "TVS-BART", "LASSO", "RF", "DART", "SSLASSO"],
+        (0.18, 0.68), "lower right",
     ),
     (
         "Tecator", "Tecator.pdf", "Tecator NIR ($n=240, p=100$)",
         "Out-of-Sample $R^2$ (SVR-RBF)", 100,
-        ["CATS", "FSTD", "FUSE", "TVS-BART", "LASSO", "RF", "DART", "SSLASSO"],
+        ["CATS", "FSTD-H", "FUSE-H", "TVS-BART", "LASSO", "RF", "DART", "SSLASSO"],
         (0.02, 0.84), "lower right",
     ),
 ]

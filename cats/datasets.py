@@ -18,6 +18,7 @@ __all__ = [
     "generate_binary_d4",
     "generate_redundant_friedman_d5",
     "generate_pure_xor_d6",
+    "generate_composite_proxy_d7",
     "load_madelon",
     "load_lsvt_voice",
     "load_pah",
@@ -143,6 +144,27 @@ def generate_pure_xor_d6(
     rng = np.random.RandomState(seed)
     X = rng.randn(n, p)
     y = 4.0 * X[:, 0] * X[:, 1] + 4.0 * X[:, 2] * X[:, 3] + rng.randn(n) * sigma
+    return X, y, [0, 1, 2, 3]
+
+
+def generate_composite_proxy_d7(
+    n: int, p: int, seed: int, sigma: float = 1.0, proxy_noise: float = 0.45
+) -> Tuple[np.ndarray, np.ndarray, List[int]]:
+    """Dataset 7: Multi-parent composite decoy proxy trap separating CF from Immediate credit.
+
+    Two composite decoy covariates (indices 4 and 5) correlate with pairs of true predictors
+    and thus exhibit higher univariate marginal correlation with y than any single true feature,
+    trapping forward-only immediate credit once they enter s_L first, whereas counterfactual LOO
+    advantage eliminates them once their parent features join s_L.
+    """
+    rng = np.random.RandomState(seed)
+    X = rng.randn(n, p)
+    y = (
+        4.0 * X[:, 0] + 4.0 * X[:, 1] + 4.0 * X[:, 2] + 4.0 * X[:, 3]
+        + rng.randn(n) * sigma
+    )
+    X[:, 4] = (X[:, 0] + X[:, 1]) / np.sqrt(2.0) + proxy_noise * rng.randn(n)
+    X[:, 5] = (X[:, 2] + X[:, 3]) / np.sqrt(2.0) + proxy_noise * rng.randn(n)
     return X, y, [0, 1, 2, 3]
 
 

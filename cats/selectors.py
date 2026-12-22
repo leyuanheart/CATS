@@ -17,15 +17,15 @@ class CATSSelector:
     """Counterfactual Advantage-Guided Thompson Sampling (CATS) for Feature Selection.
 
     Integrates:
-    1. Exact closed-form Hierarchical LOOCV-EBIC subset utility (linear, additive
-       quadratic, and pairwise interactions; regression & multi-class classification).
-    2. Value-Guided Thompson Sampling over a safe-transition MDP with bounded
-       speculative synergy lookahead (for pure pairwise interactions such as XOR).
-    3. Zero-double-counting backward TD value updates (terminal value V(s_L) = 0).
-    4. Non-collapsing episodic Counterfactual Leave-One-Out (LOO) Advantage
-       ``A_CF(f; s_L) = M(s_L) - M(s_L \\ {f})`` for Beta-Bernoulli posterior updates.
-    5. Coverage-aware dual-layer early stopping (dimension-scaled within-episode
+    1. Exact closed-form EBIC-inspired Hierarchical Ridge LOOCV subset utility (linear,
+       additive quadratic, and pairwise interactions; regression & multi-class classification).
+    2. Safe-Transition MDP Thompson Sampling with bounded speculative synergy lookahead
+       (for pure pairwise interactions such as XOR) and backward passenger pruning.
+    3. Non-collapsing episodic Counterfactual Leave-One-Out (LOO) Advantage
+       ``A_CF(f; s_L) = M(s_L) - M(s_L \\ {f})`` for Beta-Bernoulli bandit updates.
+    4. Coverage-aware dual-layer early stopping (dimension-scaled within-episode
        patience H and across-episode stability patience P gated on minimum pull coverage).
+    Optional cached value guidance (``q_blend > 0``) is retained solely for ablation studies.
     """
 
     def __init__(
@@ -42,7 +42,7 @@ class CATSSelector:
         within_episode_patience: Optional[int] = None,
         min_coverage_pulls: int = 2,
         lookahead_window: int = 5,
-        q_blend: float = 0.25,
+        q_blend: float = 0.0,
         ebic_gamma: float = 0.35,
         nl_block_scale: float = 0.5,
         inter_pen_factor: float = 0.6,
@@ -124,8 +124,16 @@ class CATSSelector:
         self.best_subset_: Tuple[int, ...] = ()
         self.best_utility_: float = 0.0
         self.stop_reason_: str = "max_episodes"
+        self._util: Optional[SubsetUtility] = None
+        self.feedback_history_: list[dict] = []
 
-    def fit(self, X, y, verbose: bool = False) -> "CATSSelector":
+    def fit(
+        self,
+        X,
+        y,
+        verbose: bool = False,
+        track_features: Optional[list[int]] = None,
+    ) -> "CATSSelector":
         """Fit CATS on ``(X, y)``."""
         t0 = time.time()
         X_np = np.asarray(X, dtype=float)
@@ -174,12 +182,10 @@ class CATSSelector:
         global_best_key: Tuple[int, ...] = ()
         global_best_perf = 0.0
 
-        cov_ep_cap = max(
-            50,
-            int(p * max(self.min_coverage_pulls, 1) / max(H_eff if H_eff else 10, 1)),
-        )
-
         stop_reason = "max_episodes"
+        track_set = set(track_features) if track_features is not None else None
+        fb_history: list[dict] = []
+        need_value_table = (self.q_blend > 0.0) or (self.credit_mode == "td_error")
         iterator = tqdm(range(self.n_episodes), desc="CATS", disable=not verbose)
         for ep in iterator:
             episodes_run += 1
@@ -211,10 +217,15 @@ class CATSSelector:
                 if probe_cap is not None and ep_steps >= probe_cap:
                     break
 
-                # Value-Guided Thompson Sampling
+                # Thompson Sampling with persistent logarithmic coverage floor
+                # (equals min_coverage_pulls=2 for all ep < 300; grows logarithmically as K -> inf)
                 samples = rng.beta(alpha[avail], beta[avail])
-                if self.min_coverage_pulls > 0 and ep < cov_ep_cap:
-                    unseen = pulls[avail] < self.min_coverage_pulls
+                if self.min_coverage_pulls > 0:
+                    m_cov_ep = max(
+                        self.min_coverage_pulls,
+                        int(np.floor(0.4 * np.log(ep + 2))),
+                    )
+                    unseen = pulls[avail] < m_cov_ep
                     if np.any(unseen):
                         samples[unseen] = np.maximum(
                             samples[unseen],
@@ -277,7 +288,7 @@ class CATSSelector:
                 if (
                     W_eff > 1
                     and len(tent_buffer) > 0
-                    and len(commit_key) + len(tent_buffer) + 1 <= 10
+                    and len(commit_key) + len(tent_buffer) + 1 <= util.max_inter_k
                 ):
                     syn_key = tuple(sorted(commit_key + tuple(tent_buffer) + (f,)))
                     syn_perf = util.eval_subset(syn_key)
@@ -308,7 +319,7 @@ class CATSSelector:
                     if (
                         W_eff > 1
                         and len(tent_buffer) + 1 < W_eff
-                        and len(commit_key) + len(tent_buffer) + 1 <= 10
+                        and len(commit_key) + len(tent_buffer) + 1 <= util.max_inter_k
                     ):
                         tent_buffer.append(f)
                     else:
@@ -323,17 +334,22 @@ class CATSSelector:
                 global_best_perf = commit_perf
                 global_best_key = commit_key
 
-            # Backward episodic TD value update with terminal V(s_L) = 0 (zero double counting)
-            G_ret = 0.0
-            for t in range(len(accepted_actions) - 1, -1, -1):
-                s_t = accepted_states[t]
-                G_ret = accepted_rewards[t] + self.gamma * G_ret
-                V[s_t] = (1.0 - self.alpha_td) * V.get(s_t, 0.0) + self.alpha_td * G_ret
-                visits[s_t] = visits.get(s_t, 0) + 1
+            # Optional backward episodic value update (only when Q-guidance or TD ablation is enabled)
+            if need_value_table:
+                G_ret = 0.0
+                for t in range(len(accepted_actions) - 1, -1, -1):
+                    s_t = accepted_states[t]
+                    G_ret = accepted_rewards[t] + self.gamma * G_ret
+                    V[s_t] = (1.0 - self.alpha_td) * V.get(s_t, 0.0) + self.alpha_td * G_ret
+                    visits[s_t] = visits.get(s_t, 0) + 1
 
-            # Posterior Beta-Bernoulli updates
+            # Bandit Beta-Bernoulli updates
+            ep_true_pos = 0
+            ep_true_tot = 0
             for f in rejected_actions:
                 beta[f] += 1.0
+                if track_set is not None and f in track_set:
+                    ep_true_tot += 1
 
             if self.credit_mode == "counterfactual":
                 # Non-collapsing counterfactual LOO advantage on clean terminal subset
@@ -342,11 +358,19 @@ class CATSSelector:
                     adv_cf = commit_perf - util.eval_subset(minus_k)
                     if adv_cf > 0.0:
                         alpha[f] += 1.0
+                        if track_set is not None and f in track_set:
+                            ep_true_pos += 1
+                            ep_true_tot += 1
                     else:
                         beta[f] += 1.0
+                        if track_set is not None and f in track_set:
+                            ep_true_tot += 1
             elif self.credit_mode == "immediate":
                 for f in commit_key:
                     alpha[f] += 1.0
+                    if track_set is not None and f in track_set:
+                        ep_true_pos += 1
+                        ep_true_tot += 1
             else:  # legacy td_error (for ablation comparison; handles W>1 synergy commits cleanly)
                 for t, _f in enumerate(accepted_actions):
                     s_t = accepted_states[t]
@@ -356,8 +380,24 @@ class CATSSelector:
                     for feat in added_feats:
                         if adv_td > 0.0:
                             alpha[feat] += 1.0
+                            if track_set is not None and feat in track_set:
+                                ep_true_pos += 1
+                                ep_true_tot += 1
                         else:
                             beta[feat] += 1.0
+                            if track_set is not None and feat in track_set:
+                                ep_true_tot += 1
+
+            if track_set is not None:
+                fb_history.append(
+                    {
+                        "episode": ep + 1,
+                        "true_pos": ep_true_pos,
+                        "true_tot": ep_true_tot,
+                        "true_pos_rate": (ep_true_pos / ep_true_tot) if ep_true_tot > 0 else np.nan,
+                        "mean_true_theta": float(np.mean((alpha / (alpha + beta))[list(track_set)])),
+                    }
+                )
 
             # Coverage-aware across-episode stability early stopping
             theta = alpha / (alpha + beta)
@@ -388,8 +428,40 @@ class CATSSelector:
         self.best_subset_ = global_best_key
         self.best_utility_ = global_best_perf
         self.stop_reason_ = stop_reason
+        self._util = util
+        self.feedback_history_ = fb_history
         self.elapsed_ = time.time() - t0
         return self
+
+    def get_full_ranking(self, threshold: float = 0.5) -> Tuple[list[int], np.ndarray]:
+        """Return a tie-free full feature ranking using conditional marginal utility.
+
+        Ranks features by:
+        1. Primary: empirical inclusion score ``theta_i = alpha_i / (alpha_i + beta_i)``;
+        2. Secondary: net positive count ``alpha_i - beta_i``;
+        3. Tertiary: exact conditional marginal utility relative to ``S_final``
+           (``M(S_final) - M(S_final \\ {i})`` for ``i in S_final``, and
+           ``M(S_final U {i}) - M(S_final)`` for ``i not in S_final``).
+        """
+        if self.theta_ is None or self._util is None or self.alpha_ is None or self.beta_ is None:
+            raise RuntimeError("Call fit() before get_full_ranking().")
+        sel = tuple(sorted(self.get_selected_features(threshold=threshold)))
+        base_u = self._util.eval_subset(sel)
+        sel_set = set(sel)
+        margins = np.zeros(self.n_features, dtype=float)
+        for i in range(self.n_features):
+            if i in sel_set:
+                minus_k = tuple(x for x in sel if x != i)
+                margins[i] = base_u - self._util.eval_subset(minus_k)
+            else:
+                plus_k = tuple(sorted(sel + (i,)))
+                margins[i] = self._util.eval_subset(plus_k) - base_u
+        net = self.alpha_ - self.beta_
+        order = sorted(
+            range(self.n_features),
+            key=lambda i: (-float(self.theta_[i]), -float(net[i]), -float(margins[i]), i),
+        )
+        return order, margins
 
     def fit_predict(self, X, y, verbose: bool = False) -> dict:
         self.fit(X, y, verbose=verbose)

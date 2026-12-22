@@ -8,6 +8,7 @@ from cats import (
     CATSSelector,
     SubsetUtility,
     evaluate_selected_set,
+    generate_composite_proxy_d7,
     generate_multiclass_d2,
     generate_pure_xor_d6,
     generate_redundant_friedman_d5,
@@ -133,6 +134,18 @@ def test_cats_multiclass_high_dim() -> None:
     assert ev["F1"] >= 0.90
 
 
+def test_cats_full_ranking_and_composite_proxy() -> None:
+    """Verify tie-free conditional marginal utility ranking and composite-proxy generator."""
+    X, y, truth = generate_composite_proxy_d7(n=260, p=40, seed=2024)
+    sel = CATSSelector(n_features=40, n_episodes=150, task="regression", random_state=2024)
+    res = sel.fit_predict(X, y)
+    ev = evaluate_selected_set(res["selected_features"], truth, p=40)
+    assert ev["F1"] >= 0.85
+    ranking, margins = sel.get_full_ranking()
+    assert len(ranking) == 40 and set(ranking) == set(range(40))
+    assert len(margins) == 40 and np.all(np.isfinite(margins))
+
+
 def test_real_dataset_loaders() -> None:
     datasets = [
         (load_madelon, (2600, 500)),
@@ -157,6 +170,7 @@ if __name__ == "__main__":
         test_cats_collinear_proxy_rejection,
         test_cats_pure_xor_lookahead,
         test_cats_multiclass_high_dim,
+        test_cats_full_ranking_and_composite_proxy,
         test_real_dataset_loaders,
     ]:
         fn()

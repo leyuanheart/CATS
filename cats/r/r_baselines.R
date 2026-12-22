@@ -74,7 +74,7 @@ if ("SSLASSO" %in% methods) {
   t0 <- proc.time()[3]
   err_msg <- ""
   fit <- tryCatch({
-    SSLASSO::SSLASSO(X, y, lambda0 = seq(0.1, 100, length = 10), lambda1 = 0.1)
+    SSLASSO::SSLASSO(X, y, variance = "unknown")
   }, error = function(e) {
     err_msg <<- gsub("[\r\n]+", " ", conditionMessage(e))
     NULL

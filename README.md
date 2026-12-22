@@ -25,8 +25,8 @@ CATS/
 │   ├── __init__.py            # Public API exports
 │   ├── selectors.py           # CATSSelector (Algorithm 1)
 │   ├── utility.py             # Closed-form Hierarchical Ridge LOOCV-EBIC utility
-│   ├── baselines.py           # Competing selectors (FSTD, FUSE, TVS-RF, LASSO/L1, RF, R bridges)
-│   ├── datasets.py            # Synthetic generators (D1-D6) & real-world dataset loaders
+│   ├── baselines.py           # Competing selectors (FSTD-H/CV, FUSE-H/CV, TVS-RF, LASSO/L1, RF, R bridges)
+│   ├── datasets.py            # Synthetic generators (D1-D7) & real-world dataset loaders
 │   ├── metrics.py             # Precision, Recall, F1, and Hamming Distance utilities
 │   └── r/                     # Native R bridges for official TVS-BART, DART, and SSLASSO
 │       ├── r_baselines.R
@@ -38,6 +38,7 @@ CATS/
 │   └── tecator/               # Tecator Near-Infrared 100-channel spectroscopy (n=240, p=100 regression)
 ├── benchmarks/                # Paper reproduction and figure generation scripts
 │   ├── run_benchmarks.py      # Master CLI runner for all synthetic, ablation, runtime, and real suites
+│   ├── run_revision_updates.py # Targeted refresh, D7 composite proxy, TD diagnostic, repeated-CV & speedup CI runner
 │   └── plot_real_figures.py   # Vector PDF generator for Figure 4.1
 ├── examples/
 │   └── quickstart.py          # Minimal 30-second regression & classification usage demo
@@ -91,7 +92,7 @@ selector = CATSSelector(
 result = selector.fit_predict(X, y)
 
 print("Selected feature indices:", result["selected_features"])
-print("Posterior inclusion probabilities (top 10):", result["theta"][:10].round(3))
+print("Empirical inclusion scores (top 10):", result["theta"][:10].round(3))
 ```
 
 Run the self-contained demo or test suite:
@@ -123,8 +124,9 @@ python benchmarks/run_benchmarks.py --suite A --part A_budget --n_jobs 8 # Table
 python benchmarks/run_benchmarks.py --suite B --single_thread          # Table 3.7 (Synthetic Strictly Single-Threaded Runtimes, R=10)
 python benchmarks/run_benchmarks.py --suite B_real --single_thread     # Table 3.7 (Real-Data Strictly Single-Threaded Runtimes)
 
-# Real-World High-Dimensional Outer 5-Fold CV Benchmarks & Vector Figures
-python benchmarks/run_benchmarks.py --suite R --n_jobs 5               # Tables 4.2 & 4.3 (Auto-Selection, Inner-CV, Curves, Fold Details) & Figure 4.1
+# Real-World High-Dimensional Outer CV Benchmarks & Vector Figures
+python benchmarks/run_benchmarks.py --suite R --n_jobs 5               # Base outer 5-fold CV runner
+python benchmarks/run_revision_updates.py                              # Full revision suite: D7 composite proxy, TD-collapse diagnostic, repeated outer CV (dual RBF/Linear), Wilcoxon tests, and reproducible speedup CIs
 python benchmarks/plot_real_figures.py                                 # Regenerate Figure 4.1 PDFs directly from results/real_curves.csv
 ```
 

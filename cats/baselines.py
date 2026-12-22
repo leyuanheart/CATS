@@ -39,9 +39,7 @@ def _resolve_rscript() -> Path:
     which_r = shutil.which("Rscript")
     if which_r:
         return Path(which_r)
-    candidates = [
-        Path(r"E:\R\R-3.6.3\bin\x64\Rscript.exe"),
-    ]
+    candidates: List[Path] = []
     prog_r = Path(r"C:\Program Files\R")
     if prog_r.exists():
         candidates.extend(sorted(prog_r.glob("R-*/bin/x64/Rscript.exe"), reverse=True))

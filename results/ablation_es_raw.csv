@@ -1,176 +1,176 @@
 dataset,variant,seed,Precision,Recall,F1,Hamming,Episodes,UniqueEvals,Time,StopReason
-"Liang D1 (500, 100)",Full CATS,2024,1.0,1.0,1.0,0,112,1015,1.9988842010498047,stability
-"Liang D1 (500, 100)",Full CATS,2025,1.0,0.8,0.888888888888889,1,58,667,1.3124656677246094,stability
-"Liang D1 (500, 100)",Full CATS,2026,1.0,0.8,0.888888888888889,1,62,684,1.3081059455871582,stability
-"Liang D1 (500, 100)",Full CATS,2027,1.0,0.8,0.888888888888889,1,57,629,1.2473726272583008,stability
-"Liang D1 (500, 100)",Full CATS,2028,1.0,0.8,0.888888888888889,1,60,642,1.3107120990753174,stability
-"Liang D1 (500, 100)",Full CATS,2029,1.0,0.8,0.888888888888889,1,56,649,1.2410163879394531,stability
-"Liang D1 (500, 100)",Full CATS,2030,1.0,0.6,0.7499999999999999,2,64,657,1.2876555919647217,stability
-"Liang D1 (500, 100)",Full CATS,2031,1.0,0.8,0.888888888888889,1,63,714,1.3699820041656494,stability
-"Liang D1 (500, 100)",Full CATS,2032,1.0,1.0,1.0,0,87,925,1.7718679904937744,stability
-"Liang D1 (500, 100)",Full CATS,2033,0.8333333333333334,1.0,0.9090909090909091,1,99,981,2.194666624069214,stability
-"Liang D1 (500, 100)",Full CATS,2034,0.8,0.8,0.8000000000000002,2,88,899,1.9223270416259766,stability
-"Liang D1 (500, 100)",Full CATS,2035,0.75,0.6,0.6666666666666665,3,63,794,1.434858798980713,stability
-"Liang D1 (500, 100)",Full CATS,2036,1.0,1.0,1.0,0,82,878,1.980180025100708,stability
-"Liang D1 (500, 100)",Full CATS,2037,1.0,0.8,0.888888888888889,1,61,683,1.3916163444519043,stability
-"Liang D1 (500, 100)",Full CATS,2038,1.0,1.0,1.0,0,72,774,1.741546392440796,stability
-"Liang D1 (500, 100)",No Coverage Gate (m_min=0),2024,1.0,1.0,1.0,0,85,885,1.7407419681549072,stability
-"Liang D1 (500, 100)",No Coverage Gate (m_min=0),2025,1.0,0.8,0.888888888888889,1,56,672,1.3087618350982666,stability
-"Liang D1 (500, 100)",No Coverage Gate (m_min=0),2026,1.0,0.8,0.888888888888889,1,75,762,1.4512386322021484,stability
-"Liang D1 (500, 100)",No Coverage Gate (m_min=0),2027,1.0,1.0,1.0,0,48,626,1.3060121536254883,stability
-"Liang D1 (500, 100)",No Coverage Gate (m_min=0),2028,1.0,0.8,0.888888888888889,1,49,579,1.136291742324829,stability
-"Liang D1 (500, 100)",No Coverage Gate (m_min=0),2029,1.0,0.8,0.888888888888889,1,56,659,1.1519994735717773,stability
-"Liang D1 (500, 100)",No Coverage Gate (m_min=0),2030,1.0,0.6,0.7499999999999999,2,57,597,1.0934934616088867,stability
-"Liang D1 (500, 100)",No Coverage Gate (m_min=0),2031,1.0,0.8,0.888888888888889,1,41,564,1.0217795372009277,stability
-"Liang D1 (500, 100)",No Coverage Gate (m_min=0),2032,1.0,1.0,1.0,0,81,891,1.8398022651672363,stability
-"Liang D1 (500, 100)",No Coverage Gate (m_min=0),2033,1.0,1.0,1.0,0,89,867,1.7658445835113525,stability
-"Liang D1 (500, 100)",No Coverage Gate (m_min=0),2034,0.8,0.8,0.8000000000000002,2,82,848,1.784703254699707,stability
-"Liang D1 (500, 100)",No Coverage Gate (m_min=0),2035,0.75,0.6,0.6666666666666665,3,56,701,1.3750452995300293,stability
-"Liang D1 (500, 100)",No Coverage Gate (m_min=0),2036,1.0,1.0,1.0,0,44,639,1.3145201206207275,stability
-"Liang D1 (500, 100)",No Coverage Gate (m_min=0),2037,1.0,0.6,0.7499999999999999,2,36,451,0.791693925857544,stability
-"Liang D1 (500, 100)",No Coverage Gate (m_min=0),2038,1.0,0.8,0.888888888888889,1,41,541,1.0081920623779297,stability
-"Liang D1 (500, 100)",Within-Only (P=None),2024,1.0,1.0,1.0,0,150,1185,2.5798866748809814,max_episodes
-"Liang D1 (500, 100)",Within-Only (P=None),2025,1.0,0.8,0.888888888888889,1,150,1039,2.3142495155334473,max_episodes
-"Liang D1 (500, 100)",Within-Only (P=None),2026,1.0,0.8,0.888888888888889,1,150,1050,2.4983561038970947,max_episodes
-"Liang D1 (500, 100)",Within-Only (P=None),2027,1.0,1.0,1.0,0,150,1115,2.678154230117798,max_episodes
-"Liang D1 (500, 100)",Within-Only (P=None),2028,1.0,0.8,0.888888888888889,1,150,1011,2.3268895149230957,max_episodes
-"Liang D1 (500, 100)",Within-Only (P=None),2029,1.0,0.8,0.888888888888889,1,150,1041,2.3643083572387695,max_episodes
-"Liang D1 (500, 100)",Within-Only (P=None),2030,1.0,0.6,0.7499999999999999,2,150,1002,2.0418801307678223,max_episodes
-"Liang D1 (500, 100)",Within-Only (P=None),2031,1.0,0.8,0.888888888888889,1,150,1080,2.4002885818481445,max_episodes
-"Liang D1 (500, 100)",Within-Only (P=None),2032,1.0,1.0,1.0,0,150,1208,2.9236738681793213,max_episodes
-"Liang D1 (500, 100)",Within-Only (P=None),2033,0.8333333333333334,1.0,0.9090909090909091,1,150,1181,2.7792766094207764,max_episodes
-"Liang D1 (500, 100)",Within-Only (P=None),2034,0.8,0.8,0.8000000000000002,2,150,1160,2.844564914703369,max_episodes
-"Liang D1 (500, 100)",Within-Only (P=None),2035,0.75,0.6,0.6666666666666665,3,150,1161,2.4709253311157227,max_episodes
-"Liang D1 (500, 100)",Within-Only (P=None),2036,1.0,1.0,1.0,0,150,1157,2.8443050384521484,max_episodes
-"Liang D1 (500, 100)",Within-Only (P=None),2037,1.0,0.8,0.888888888888889,1,150,1053,2.3462624549865723,max_episodes
-"Liang D1 (500, 100)",Within-Only (P=None),2038,1.0,1.0,1.0,0,150,1103,2.8396356105804443,max_episodes
-"Liang D1 (500, 100)",Across-Only (Fixed T_probe=25),2024,1.0,1.0,1.0,0,42,1171,2.8104708194732666,stability
-"Liang D1 (500, 100)",Across-Only (Fixed T_probe=25),2025,1.0,0.8,0.888888888888889,1,41,1004,2.27164626121521,stability
-"Liang D1 (500, 100)",Across-Only (Fixed T_probe=25),2026,1.0,0.8,0.888888888888889,1,40,967,2.204594850540161,stability
-"Liang D1 (500, 100)",Across-Only (Fixed T_probe=25),2027,1.0,1.0,1.0,0,44,1136,2.896381378173828,stability
-"Liang D1 (500, 100)",Across-Only (Fixed T_probe=25),2028,1.0,0.8,0.888888888888889,1,41,1001,2.271066665649414,stability
-"Liang D1 (500, 100)",Across-Only (Fixed T_probe=25),2029,1.0,0.8,0.888888888888889,1,40,987,2.1253201961517334,stability
-"Liang D1 (500, 100)",Across-Only (Fixed T_probe=25),2030,1.0,0.6,0.7499999999999999,2,40,959,1.9078114032745361,stability
-"Liang D1 (500, 100)",Across-Only (Fixed T_probe=25),2031,1.0,0.8,0.888888888888889,1,41,1082,2.271174907684326,stability
-"Liang D1 (500, 100)",Across-Only (Fixed T_probe=25),2032,1.0,1.0,1.0,0,47,1278,3.033951997756958,stability
-"Liang D1 (500, 100)",Across-Only (Fixed T_probe=25),2033,0.8333333333333334,1.0,0.9090909090909091,1,72,1617,3.93176531791687,stability
-"Liang D1 (500, 100)",Across-Only (Fixed T_probe=25),2034,0.8,0.8,0.8000000000000002,2,44,1148,2.6732683181762695,stability
-"Liang D1 (500, 100)",Across-Only (Fixed T_probe=25),2035,0.75,0.6,0.6666666666666665,3,45,1163,2.6007680892944336,stability
-"Liang D1 (500, 100)",Across-Only (Fixed T_probe=25),2036,1.0,1.0,1.0,0,40,1020,2.4098522663116455,stability
-"Liang D1 (500, 100)",Across-Only (Fixed T_probe=25),2037,1.0,0.8,0.888888888888889,1,39,892,2.007436990737915,stability
-"Liang D1 (500, 100)",Across-Only (Fixed T_probe=25),2038,1.0,1.0,1.0,0,42,1081,2.482163906097412,stability
-"Liang D1 (500, 100)","No ES (Fixed T_probe=25, P=None)",2024,1.0,1.0,1.0,0,150,2967,7.886674165725708,max_episodes
-"Liang D1 (500, 100)","No ES (Fixed T_probe=25, P=None)",2025,1.0,0.8,0.888888888888889,1,150,2736,6.629325866699219,max_episodes
-"Liang D1 (500, 100)","No ES (Fixed T_probe=25, P=None)",2026,1.0,0.8,0.888888888888889,1,150,2669,6.336413621902466,max_episodes
-"Liang D1 (500, 100)","No ES (Fixed T_probe=25, P=None)",2027,1.0,1.0,1.0,0,150,2923,7.802906036376953,max_episodes
-"Liang D1 (500, 100)","No ES (Fixed T_probe=25, P=None)",2028,1.0,0.8,0.888888888888889,1,150,2725,6.419330835342407,max_episodes
-"Liang D1 (500, 100)","No ES (Fixed T_probe=25, P=None)",2029,1.0,0.8,0.888888888888889,1,150,2697,6.212586879730225,max_episodes
-"Liang D1 (500, 100)","No ES (Fixed T_probe=25, P=None)",2030,1.0,0.6,0.7499999999999999,2,150,2778,5.625192880630493,max_episodes
-"Liang D1 (500, 100)","No ES (Fixed T_probe=25, P=None)",2031,1.0,0.8,0.888888888888889,1,150,2837,6.594911336898804,max_episodes
-"Liang D1 (500, 100)","No ES (Fixed T_probe=25, P=None)",2032,1.0,1.0,1.0,0,150,2960,7.631798028945923,max_episodes
-"Liang D1 (500, 100)","No ES (Fixed T_probe=25, P=None)",2033,0.8333333333333334,1.0,0.9090909090909091,1,150,2633,6.998592376708984,max_episodes
-"Liang D1 (500, 100)","No ES (Fixed T_probe=25, P=None)",2034,0.8,0.8,0.8000000000000002,2,150,2854,7.700397253036499,max_episodes
-"Liang D1 (500, 100)","No ES (Fixed T_probe=25, P=None)",2035,0.75,0.6,0.6666666666666665,3,150,2783,6.457669734954834,max_episodes
-"Liang D1 (500, 100)","No ES (Fixed T_probe=25, P=None)",2036,1.0,1.0,1.0,0,150,2841,7.738266229629517,max_episodes
-"Liang D1 (500, 100)","No ES (Fixed T_probe=25, P=None)",2037,1.0,0.8,0.888888888888889,1,150,2659,6.468130350112915,max_episodes
-"Liang D1 (500, 100)","No ES (Fixed T_probe=25, P=None)",2038,1.0,1.0,1.0,0,150,2781,7.454105615615845,max_episodes
-"Friedman D3 (200, 500)",Full CATS,2024,1.0,1.0,1.0,0,116,2275,4.242741823196411,stability
-"Friedman D3 (200, 500)",Full CATS,2025,1.0,1.0,1.0,0,115,2230,4.147502899169922,stability
-"Friedman D3 (200, 500)",Full CATS,2026,0.8333333333333334,1.0,0.9090909090909091,1,113,2597,4.830698728561401,stability
-"Friedman D3 (200, 500)",Full CATS,2027,0.8333333333333334,1.0,0.9090909090909091,1,113,2453,4.7166032791137695,stability
-"Friedman D3 (200, 500)",Full CATS,2028,1.0,1.0,1.0,0,104,2455,4.365332126617432,stability
-"Friedman D3 (200, 500)",Full CATS,2029,0.8333333333333334,1.0,0.9090909090909091,1,110,2442,4.461265802383423,stability
-"Friedman D3 (200, 500)",Full CATS,2030,1.0,1.0,1.0,0,130,2612,4.84152889251709,stability
-"Friedman D3 (200, 500)",Full CATS,2031,1.0,1.0,1.0,0,115,2415,4.282193660736084,stability
-"Friedman D3 (200, 500)",Full CATS,2032,0.8333333333333334,1.0,0.9090909090909091,1,113,2536,4.589602947235107,stability
-"Friedman D3 (200, 500)",Full CATS,2033,1.0,1.0,1.0,0,115,2417,4.211057186126709,stability
-"Friedman D3 (200, 500)",No Coverage Gate (m_min=0),2024,1.0,1.0,1.0,0,64,1575,2.214036703109741,stability
-"Friedman D3 (200, 500)",No Coverage Gate (m_min=0),2025,1.0,1.0,1.0,0,58,1569,2.277341842651367,stability
-"Friedman D3 (200, 500)",No Coverage Gate (m_min=0),2026,1.0,1.0,1.0,0,65,1725,2.6584510803222656,stability
-"Friedman D3 (200, 500)",No Coverage Gate (m_min=0),2027,0.8333333333333334,1.0,0.9090909090909091,1,86,2119,3.5068111419677734,stability
-"Friedman D3 (200, 500)",No Coverage Gate (m_min=0),2028,1.0,1.0,1.0,0,79,1961,3.0153725147247314,stability
-"Friedman D3 (200, 500)",No Coverage Gate (m_min=0),2029,1.0,1.0,1.0,0,58,1583,2.2561838626861572,stability
-"Friedman D3 (200, 500)",No Coverage Gate (m_min=0),2030,1.0,0.8,0.888888888888889,1,63,1550,2.0452752113342285,stability
-"Friedman D3 (200, 500)",No Coverage Gate (m_min=0),2031,1.0,0.8,0.888888888888889,1,59,1513,2.0458791255950928,stability
-"Friedman D3 (200, 500)",No Coverage Gate (m_min=0),2032,1.0,1.0,1.0,0,60,1520,2.164158821105957,stability
-"Friedman D3 (200, 500)",No Coverage Gate (m_min=0),2033,1.0,1.0,1.0,0,66,1752,2.7007858753204346,stability
-"Friedman D3 (200, 500)",Within-Only (P=None),2024,1.0,1.0,1.0,0,200,3038,6.434219121932983,max_episodes
-"Friedman D3 (200, 500)",Within-Only (P=None),2025,1.0,1.0,1.0,0,200,2999,6.229223966598511,max_episodes
-"Friedman D3 (200, 500)",Within-Only (P=None),2026,0.8333333333333334,1.0,0.9090909090909091,1,200,3431,7.033383846282959,max_episodes
-"Friedman D3 (200, 500)",Within-Only (P=None),2027,0.8333333333333334,1.0,0.9090909090909091,1,200,3093,6.6822309494018555,max_episodes
-"Friedman D3 (200, 500)",Within-Only (P=None),2028,1.0,1.0,1.0,0,200,3394,6.818159103393555,max_episodes
-"Friedman D3 (200, 500)",Within-Only (P=None),2029,0.8333333333333334,1.0,0.9090909090909091,1,200,3177,6.551553964614868,max_episodes
-"Friedman D3 (200, 500)",Within-Only (P=None),2030,1.0,1.0,1.0,0,200,3252,6.623669147491455,max_episodes
-"Friedman D3 (200, 500)",Within-Only (P=None),2031,1.0,1.0,1.0,0,200,3200,6.376330614089966,max_episodes
-"Friedman D3 (200, 500)",Within-Only (P=None),2032,0.8333333333333334,1.0,0.9090909090909091,1,200,3295,6.867620468139648,max_episodes
-"Friedman D3 (200, 500)",Within-Only (P=None),2033,1.0,1.0,1.0,0,200,3207,6.4272332191467285,max_episodes
-"Friedman D3 (200, 500)",Across-Only (Fixed T_probe=25),2024,1.0,1.0,1.0,0,87,2495,4.7464399337768555,stability
-"Friedman D3 (200, 500)",Across-Only (Fixed T_probe=25),2025,1.0,1.0,1.0,0,88,2524,4.645416975021362,stability
-"Friedman D3 (200, 500)",Across-Only (Fixed T_probe=25),2026,0.8333333333333334,1.0,0.9090909090909091,1,98,3198,5.928676128387451,stability
-"Friedman D3 (200, 500)",Across-Only (Fixed T_probe=25),2027,0.8333333333333334,1.0,0.9090909090909091,1,87,2681,4.940159320831299,stability
-"Friedman D3 (200, 500)",Across-Only (Fixed T_probe=25),2028,1.0,1.0,1.0,0,87,2882,5.193678140640259,stability
-"Friedman D3 (200, 500)",Across-Only (Fixed T_probe=25),2029,0.8333333333333334,1.0,0.9090909090909091,1,92,2740,5.2405829429626465,stability
-"Friedman D3 (200, 500)",Across-Only (Fixed T_probe=25),2030,1.0,1.0,1.0,0,86,2698,4.929430246353149,stability
-"Friedman D3 (200, 500)",Across-Only (Fixed T_probe=25),2031,1.0,1.0,1.0,0,83,2814,4.7969841957092285,stability
-"Friedman D3 (200, 500)",Across-Only (Fixed T_probe=25),2032,0.8333333333333334,1.0,0.9090909090909091,1,93,2788,5.263298273086548,stability
-"Friedman D3 (200, 500)",Across-Only (Fixed T_probe=25),2033,1.0,1.0,1.0,0,87,2532,4.797775030136108,stability
-"Friedman D3 (200, 500)","No ES (Fixed T_probe=25, P=None)",2024,1.0,1.0,1.0,0,200,4334,9.211326122283936,max_episodes
-"Friedman D3 (200, 500)","No ES (Fixed T_probe=25, P=None)",2025,1.0,1.0,1.0,0,200,4313,9.1114182472229,max_episodes
-"Friedman D3 (200, 500)","No ES (Fixed T_probe=25, P=None)",2026,0.8333333333333334,1.0,0.9090909090909091,1,200,4642,9.477339744567871,max_episodes
-"Friedman D3 (200, 500)","No ES (Fixed T_probe=25, P=None)",2027,0.8333333333333334,1.0,0.9090909090909091,1,200,4248,9.48996114730835,max_episodes
-"Friedman D3 (200, 500)","No ES (Fixed T_probe=25, P=None)",2028,1.0,1.0,1.0,0,200,4706,9.65501070022583,max_episodes
-"Friedman D3 (200, 500)","No ES (Fixed T_probe=25, P=None)",2029,0.8333333333333334,1.0,0.9090909090909091,1,200,4163,9.025764226913452,max_episodes
-"Friedman D3 (200, 500)","No ES (Fixed T_probe=25, P=None)",2030,1.0,1.0,1.0,0,200,4535,9.575453996658325,max_episodes
-"Friedman D3 (200, 500)","No ES (Fixed T_probe=25, P=None)",2031,1.0,1.0,1.0,0,200,4689,9.73131012916565,max_episodes
-"Friedman D3 (200, 500)","No ES (Fixed T_probe=25, P=None)",2032,0.8333333333333334,1.0,0.9090909090909091,1,200,4167,9.262434482574463,max_episodes
-"Friedman D3 (200, 500)","No ES (Fixed T_probe=25, P=None)",2033,1.0,1.0,1.0,0,200,4349,9.392012119293213,max_episodes
-"Multiclass D2 (300, 400)",Full CATS,2024,1.0,1.0,1.0,0,108,1938,4.5815229415893555,stability
-"Multiclass D2 (300, 400)",Full CATS,2025,1.0,1.0,1.0,0,102,2204,4.6756205558776855,stability
-"Multiclass D2 (300, 400)",Full CATS,2026,1.0,1.0,1.0,0,105,2032,4.472676753997803,stability
-"Multiclass D2 (300, 400)",Full CATS,2027,1.0,1.0,1.0,0,103,2108,4.698896646499634,stability
-"Multiclass D2 (300, 400)",Full CATS,2028,1.0,1.0,1.0,0,109,2150,4.739346742630005,stability
-"Multiclass D2 (300, 400)",Full CATS,2029,1.0,1.0,1.0,0,110,2089,4.809912919998169,stability
-"Multiclass D2 (300, 400)",Full CATS,2030,1.0,1.0,1.0,0,111,1979,4.812090873718262,stability
-"Multiclass D2 (300, 400)",Full CATS,2031,1.0,1.0,1.0,0,125,2294,5.262301921844482,stability
-"Multiclass D2 (300, 400)",Full CATS,2032,1.0,1.0,1.0,0,105,1935,4.712460041046143,stability
-"Multiclass D2 (300, 400)",Full CATS,2033,1.0,1.0,1.0,0,102,2195,4.628252744674683,stability
-"Multiclass D2 (300, 400)",No Coverage Gate (m_min=0),2024,1.0,1.0,1.0,0,61,1363,2.769629716873169,stability
-"Multiclass D2 (300, 400)",No Coverage Gate (m_min=0),2025,1.0,1.0,1.0,0,106,2218,4.592717170715332,stability
-"Multiclass D2 (300, 400)",No Coverage Gate (m_min=0),2026,1.0,1.0,1.0,0,63,1450,2.972954273223877,stability
-"Multiclass D2 (300, 400)",No Coverage Gate (m_min=0),2027,1.0,0.6,0.7499999999999999,2,54,1138,1.7936227321624756,stability
-"Multiclass D2 (300, 400)",No Coverage Gate (m_min=0),2028,1.0,1.0,1.0,0,92,1920,3.7990620136260986,stability
-"Multiclass D2 (300, 400)",No Coverage Gate (m_min=0),2029,1.0,0.8,0.888888888888889,1,55,1196,2.1211705207824707,stability
-"Multiclass D2 (300, 400)",No Coverage Gate (m_min=0),2030,1.0,1.0,1.0,0,55,1357,2.693476438522339,stability
-"Multiclass D2 (300, 400)",No Coverage Gate (m_min=0),2031,1.0,1.0,1.0,0,91,1875,3.9213311672210693,stability
-"Multiclass D2 (300, 400)",No Coverage Gate (m_min=0),2032,1.0,1.0,1.0,0,39,1012,1.833789587020874,stability
-"Multiclass D2 (300, 400)",No Coverage Gate (m_min=0),2033,1.0,1.0,1.0,0,83,1909,4.045586347579956,stability
-"Multiclass D2 (300, 400)",Within-Only (P=None),2024,1.0,1.0,1.0,0,200,2693,7.370794773101807,max_episodes
-"Multiclass D2 (300, 400)",Within-Only (P=None),2025,1.0,1.0,1.0,0,200,3143,8.0551118850708,max_episodes
-"Multiclass D2 (300, 400)",Within-Only (P=None),2026,1.0,1.0,1.0,0,200,2850,7.36603307723999,max_episodes
-"Multiclass D2 (300, 400)",Within-Only (P=None),2027,1.0,1.0,1.0,0,200,2983,7.642263650894165,max_episodes
-"Multiclass D2 (300, 400)",Within-Only (P=None),2028,1.0,1.0,1.0,0,200,3014,7.5650036334991455,max_episodes
-"Multiclass D2 (300, 400)",Within-Only (P=None),2029,1.0,1.0,1.0,0,200,2992,7.730805397033691,max_episodes
-"Multiclass D2 (300, 400)",Within-Only (P=None),2030,1.0,1.0,1.0,0,200,2704,7.316314935684204,max_episodes
-"Multiclass D2 (300, 400)",Within-Only (P=None),2031,1.0,1.0,1.0,0,200,3076,7.857189178466797,max_episodes
-"Multiclass D2 (300, 400)",Within-Only (P=None),2032,1.0,1.0,1.0,0,200,2706,7.576254844665527,max_episodes
-"Multiclass D2 (300, 400)",Within-Only (P=None),2033,1.0,1.0,1.0,0,200,3094,8.076727867126465,max_episodes
-"Multiclass D2 (300, 400)",Across-Only (Fixed T_probe=25),2024,1.0,1.0,1.0,0,77,2105,5.207290172576904,stability
-"Multiclass D2 (300, 400)",Across-Only (Fixed T_probe=25),2025,1.0,1.0,1.0,0,77,2622,5.678805351257324,stability
-"Multiclass D2 (300, 400)",Across-Only (Fixed T_probe=25),2026,1.0,1.0,1.0,0,72,2325,5.41466760635376,stability
-"Multiclass D2 (300, 400)",Across-Only (Fixed T_probe=25),2027,1.0,1.0,1.0,0,74,2438,5.4071433544158936,stability
-"Multiclass D2 (300, 400)",Across-Only (Fixed T_probe=25),2028,1.0,1.0,1.0,0,75,2272,5.356786251068115,stability
-"Multiclass D2 (300, 400)",Across-Only (Fixed T_probe=25),2029,1.0,1.0,1.0,0,73,2364,5.469252347946167,stability
-"Multiclass D2 (300, 400)",Across-Only (Fixed T_probe=25),2030,1.0,1.0,1.0,0,78,2143,5.245891332626343,stability
-"Multiclass D2 (300, 400)",Across-Only (Fixed T_probe=25),2031,1.0,1.0,1.0,0,75,2360,5.529790878295898,stability
-"Multiclass D2 (300, 400)",Across-Only (Fixed T_probe=25),2032,1.0,1.0,1.0,0,77,2120,5.17994499206543,stability
-"Multiclass D2 (300, 400)",Across-Only (Fixed T_probe=25),2033,1.0,1.0,1.0,0,76,2500,5.556251049041748,stability
-"Multiclass D2 (300, 400)","No ES (Fixed T_probe=25, P=None)",2024,1.0,1.0,1.0,0,200,4070,11.76697564125061,max_episodes
-"Multiclass D2 (300, 400)","No ES (Fixed T_probe=25, P=None)",2025,1.0,1.0,1.0,0,200,4630,12.6437349319458,max_episodes
-"Multiclass D2 (300, 400)","No ES (Fixed T_probe=25, P=None)",2026,1.0,1.0,1.0,0,200,4369,12.361613988876343,max_episodes
-"Multiclass D2 (300, 400)","No ES (Fixed T_probe=25, P=None)",2027,1.0,1.0,1.0,0,200,4600,12.203689813613892,max_episodes
-"Multiclass D2 (300, 400)","No ES (Fixed T_probe=25, P=None)",2028,1.0,1.0,1.0,0,200,4463,12.38312029838562,max_episodes
-"Multiclass D2 (300, 400)","No ES (Fixed T_probe=25, P=None)",2029,1.0,1.0,1.0,0,200,4351,12.35033369064331,max_episodes
-"Multiclass D2 (300, 400)","No ES (Fixed T_probe=25, P=None)",2030,1.0,1.0,1.0,0,200,4122,11.925227403640747,max_episodes
-"Multiclass D2 (300, 400)","No ES (Fixed T_probe=25, P=None)",2031,1.0,1.0,1.0,0,200,4429,12.427922010421753,max_episodes
-"Multiclass D2 (300, 400)","No ES (Fixed T_probe=25, P=None)",2032,1.0,1.0,1.0,0,200,4084,11.786643981933594,max_episodes
-"Multiclass D2 (300, 400)","No ES (Fixed T_probe=25, P=None)",2033,1.0,1.0,1.0,0,200,4565,12.427418231964111,max_episodes
+"Liang D1 (500, 100)",Full CATS,2024,1.0,1.0,1.0,0,78,862,1.7343671321868896,stability
+"Liang D1 (500, 100)",Full CATS,2025,1.0,0.8,0.888888888888889,1,67,694,1.3395698070526123,stability
+"Liang D1 (500, 100)",Full CATS,2026,1.0,0.8,0.888888888888889,1,64,675,1.343308448791504,stability
+"Liang D1 (500, 100)",Full CATS,2027,1.0,1.0,1.0,0,62,665,1.323535442352295,stability
+"Liang D1 (500, 100)",Full CATS,2028,1.0,0.8,0.888888888888889,1,66,666,1.3176674842834473,stability
+"Liang D1 (500, 100)",Full CATS,2029,1.0,0.8,0.888888888888889,1,61,684,1.2565414905548096,stability
+"Liang D1 (500, 100)",Full CATS,2030,1.0,0.6,0.7499999999999999,2,67,605,1.0890734195709229,stability
+"Liang D1 (500, 100)",Full CATS,2031,1.0,0.8,0.888888888888889,1,56,785,1.4357490539550781,stability
+"Liang D1 (500, 100)",Full CATS,2032,1.0,1.0,1.0,0,78,838,1.6610939502716064,stability
+"Liang D1 (500, 100)",Full CATS,2033,1.0,1.0,1.0,0,63,764,1.5397818088531494,stability
+"Liang D1 (500, 100)",Full CATS,2034,0.8,0.8,0.8000000000000002,2,68,746,1.5506107807159424,stability
+"Liang D1 (500, 100)",Full CATS,2035,0.75,0.6,0.6666666666666665,3,60,674,1.2588632106781006,stability
+"Liang D1 (500, 100)",Full CATS,2036,1.0,1.0,1.0,0,80,836,1.842583179473877,stability
+"Liang D1 (500, 100)",Full CATS,2037,1.0,0.8,0.888888888888889,1,60,657,1.2037436962127686,stability
+"Liang D1 (500, 100)",Full CATS,2038,1.0,1.0,1.0,0,89,848,1.709709882736206,stability
+"Liang D1 (500, 100)",No Coverage Gate (m_min=0),2024,1.0,1.0,1.0,0,106,1070,2.1048052310943604,stability
+"Liang D1 (500, 100)",No Coverage Gate (m_min=0),2025,1.0,0.8,0.888888888888889,1,68,689,1.2593023777008057,stability
+"Liang D1 (500, 100)",No Coverage Gate (m_min=0),2026,1.0,0.8,0.888888888888889,1,55,576,1.1868870258331299,stability
+"Liang D1 (500, 100)",No Coverage Gate (m_min=0),2027,1.0,1.0,1.0,0,46,572,1.0463263988494873,stability
+"Liang D1 (500, 100)",No Coverage Gate (m_min=0),2028,1.0,0.8,0.888888888888889,1,48,547,1.0353803634643555,stability
+"Liang D1 (500, 100)",No Coverage Gate (m_min=0),2029,1.0,0.8,0.888888888888889,1,68,763,1.3112671375274658,stability
+"Liang D1 (500, 100)",No Coverage Gate (m_min=0),2030,1.0,0.6,0.7499999999999999,2,49,539,0.8824634552001953,stability
+"Liang D1 (500, 100)",No Coverage Gate (m_min=0),2031,1.0,0.8,0.888888888888889,1,41,560,0.9522542953491211,stability
+"Liang D1 (500, 100)",No Coverage Gate (m_min=0),2032,1.0,1.0,1.0,0,68,822,1.5167944431304932,stability
+"Liang D1 (500, 100)",No Coverage Gate (m_min=0),2033,0.8333333333333334,1.0,0.9090909090909091,1,92,875,1.7330987453460693,stability
+"Liang D1 (500, 100)",No Coverage Gate (m_min=0),2034,0.8,0.8,0.8000000000000002,2,79,811,1.6183977127075195,stability
+"Liang D1 (500, 100)",No Coverage Gate (m_min=0),2035,0.75,0.6,0.6666666666666665,3,70,750,1.3226723670959473,stability
+"Liang D1 (500, 100)",No Coverage Gate (m_min=0),2036,1.0,1.0,1.0,0,93,850,1.6905829906463623,stability
+"Liang D1 (500, 100)",No Coverage Gate (m_min=0),2037,1.0,0.6,0.7499999999999999,2,36,433,0.7229700088500977,stability
+"Liang D1 (500, 100)",No Coverage Gate (m_min=0),2038,1.0,0.8,0.888888888888889,1,46,533,0.9658379554748535,stability
+"Liang D1 (500, 100)",Within-Only (P=None),2024,1.0,1.0,1.0,0,150,1182,2.5140533447265625,max_episodes
+"Liang D1 (500, 100)",Within-Only (P=None),2025,1.0,0.8,0.888888888888889,1,150,1030,2.1734776496887207,max_episodes
+"Liang D1 (500, 100)",Within-Only (P=None),2026,1.0,0.8,0.888888888888889,1,150,1034,2.1581003665924072,max_episodes
+"Liang D1 (500, 100)",Within-Only (P=None),2027,1.0,1.0,1.0,0,150,1034,2.4356529712677,max_episodes
+"Liang D1 (500, 100)",Within-Only (P=None),2028,1.0,0.8,0.888888888888889,1,150,1013,2.1767678260803223,max_episodes
+"Liang D1 (500, 100)",Within-Only (P=None),2029,1.0,0.8,0.888888888888889,1,150,1055,2.154609203338623,max_episodes
+"Liang D1 (500, 100)",Within-Only (P=None),2030,1.0,0.6,0.7499999999999999,2,150,935,1.7731685638427734,max_episodes
+"Liang D1 (500, 100)",Within-Only (P=None),2031,1.0,0.8,0.888888888888889,1,150,1189,2.470010757446289,max_episodes
+"Liang D1 (500, 100)",Within-Only (P=None),2032,1.0,1.0,1.0,0,150,1162,2.6588752269744873,max_episodes
+"Liang D1 (500, 100)",Within-Only (P=None),2033,0.8333333333333334,1.0,0.9090909090909091,1,150,1183,2.7167723178863525,max_episodes
+"Liang D1 (500, 100)",Within-Only (P=None),2034,0.8,0.8,0.8000000000000002,2,150,1094,2.608154773712158,max_episodes
+"Liang D1 (500, 100)",Within-Only (P=None),2035,0.75,0.6,0.6666666666666665,3,150,1042,2.1917665004730225,max_episodes
+"Liang D1 (500, 100)",Within-Only (P=None),2036,1.0,1.0,1.0,0,150,1131,2.5986626148223877,max_episodes
+"Liang D1 (500, 100)",Within-Only (P=None),2037,1.0,0.8,0.888888888888889,1,150,1019,2.302359104156494,max_episodes
+"Liang D1 (500, 100)",Within-Only (P=None),2038,1.0,1.0,1.0,0,150,1099,2.4941303730010986,max_episodes
+"Liang D1 (500, 100)",Across-Only (Fixed T_probe=25),2024,1.0,1.0,1.0,0,41,1153,2.7299575805664062,stability
+"Liang D1 (500, 100)",Across-Only (Fixed T_probe=25),2025,1.0,0.8,0.888888888888889,1,41,988,2.20845103263855,stability
+"Liang D1 (500, 100)",Across-Only (Fixed T_probe=25),2026,1.0,0.8,0.888888888888889,1,40,989,2.137441396713257,stability
+"Liang D1 (500, 100)",Across-Only (Fixed T_probe=25),2027,1.0,1.0,1.0,0,41,1069,2.3639166355133057,stability
+"Liang D1 (500, 100)",Across-Only (Fixed T_probe=25),2028,1.0,0.8,0.888888888888889,1,41,1011,2.2327661514282227,stability
+"Liang D1 (500, 100)",Across-Only (Fixed T_probe=25),2029,1.0,0.8,0.888888888888889,1,41,1004,2.152805805206299,stability
+"Liang D1 (500, 100)",Across-Only (Fixed T_probe=25),2030,1.0,0.6,0.7499999999999999,2,41,972,1.9421305656433105,stability
+"Liang D1 (500, 100)",Across-Only (Fixed T_probe=25),2031,1.0,0.8,0.888888888888889,1,41,1050,2.168485403060913,stability
+"Liang D1 (500, 100)",Across-Only (Fixed T_probe=25),2032,1.0,1.0,1.0,0,44,1243,2.606273889541626,stability
+"Liang D1 (500, 100)",Across-Only (Fixed T_probe=25),2033,0.8333333333333334,1.0,0.9090909090909091,1,55,1386,3.3579955101013184,stability
+"Liang D1 (500, 100)",Across-Only (Fixed T_probe=25),2034,0.8,0.8,0.8000000000000002,2,49,1256,3.1148247718811035,stability
+"Liang D1 (500, 100)",Across-Only (Fixed T_probe=25),2035,0.75,0.6,0.6666666666666665,3,43,1074,2.485722303390503,stability
+"Liang D1 (500, 100)",Across-Only (Fixed T_probe=25),2036,1.0,1.0,1.0,0,41,1059,2.4984657764434814,stability
+"Liang D1 (500, 100)",Across-Only (Fixed T_probe=25),2037,1.0,0.8,0.888888888888889,1,41,978,2.2137460708618164,stability
+"Liang D1 (500, 100)",Across-Only (Fixed T_probe=25),2038,1.0,1.0,1.0,0,44,1148,2.7277073860168457,stability
+"Liang D1 (500, 100)","No ES (Fixed T_probe=25, P=None)",2024,1.0,1.0,1.0,0,150,3041,7.709715127944946,max_episodes
+"Liang D1 (500, 100)","No ES (Fixed T_probe=25, P=None)",2025,1.0,0.8,0.888888888888889,1,150,2739,6.358605861663818,max_episodes
+"Liang D1 (500, 100)","No ES (Fixed T_probe=25, P=None)",2026,1.0,0.8,0.888888888888889,1,150,2744,6.519711971282959,max_episodes
+"Liang D1 (500, 100)","No ES (Fixed T_probe=25, P=None)",2027,1.0,1.0,1.0,0,150,2886,7.575384140014648,max_episodes
+"Liang D1 (500, 100)","No ES (Fixed T_probe=25, P=None)",2028,1.0,0.8,0.888888888888889,1,150,2739,6.260099411010742,max_episodes
+"Liang D1 (500, 100)","No ES (Fixed T_probe=25, P=None)",2029,1.0,0.8,0.888888888888889,1,150,2670,6.225033760070801,max_episodes
+"Liang D1 (500, 100)","No ES (Fixed T_probe=25, P=None)",2030,1.0,0.6,0.7499999999999999,2,150,2770,5.346017599105835,max_episodes
+"Liang D1 (500, 100)","No ES (Fixed T_probe=25, P=None)",2031,1.0,0.8,0.888888888888889,1,150,2847,6.6196253299713135,max_episodes
+"Liang D1 (500, 100)","No ES (Fixed T_probe=25, P=None)",2032,1.0,1.0,1.0,0,150,2994,7.527269124984741,max_episodes
+"Liang D1 (500, 100)","No ES (Fixed T_probe=25, P=None)",2033,0.8333333333333334,1.0,0.9090909090909091,1,150,2633,7.0435004234313965,max_episodes
+"Liang D1 (500, 100)","No ES (Fixed T_probe=25, P=None)",2034,0.8,0.8,0.8000000000000002,2,150,2804,7.324673414230347,max_episodes
+"Liang D1 (500, 100)","No ES (Fixed T_probe=25, P=None)",2035,0.75,0.6,0.6666666666666665,3,150,2743,6.472012519836426,max_episodes
+"Liang D1 (500, 100)","No ES (Fixed T_probe=25, P=None)",2036,1.0,1.0,1.0,0,150,2876,7.477843523025513,max_episodes
+"Liang D1 (500, 100)","No ES (Fixed T_probe=25, P=None)",2037,1.0,0.8,0.888888888888889,1,150,2712,6.436703443527222,max_episodes
+"Liang D1 (500, 100)","No ES (Fixed T_probe=25, P=None)",2038,1.0,1.0,1.0,0,150,2803,7.403951644897461,max_episodes
+"Friedman D3 (200, 500)",Full CATS,2024,1.0,1.0,1.0,0,120,2270,4.075121641159058,stability
+"Friedman D3 (200, 500)",Full CATS,2025,1.0,1.0,1.0,0,120,2210,3.9588229656219482,stability
+"Friedman D3 (200, 500)",Full CATS,2026,1.0,1.0,1.0,0,118,2569,4.107483386993408,stability
+"Friedman D3 (200, 500)",Full CATS,2027,0.8333333333333334,1.0,0.9090909090909091,1,118,2514,4.64146089553833,stability
+"Friedman D3 (200, 500)",Full CATS,2028,1.0,1.0,1.0,0,117,2496,4.057393789291382,stability
+"Friedman D3 (200, 500)",Full CATS,2029,0.8333333333333334,1.0,0.9090909090909091,1,120,2513,4.33744478225708,stability
+"Friedman D3 (200, 500)",Full CATS,2030,1.0,1.0,1.0,0,113,2436,3.99200177192688,stability
+"Friedman D3 (200, 500)",Full CATS,2031,1.0,1.0,1.0,0,121,2616,4.217932462692261,stability
+"Friedman D3 (200, 500)",Full CATS,2032,0.8333333333333334,1.0,0.9090909090909091,1,113,2368,4.148370265960693,stability
+"Friedman D3 (200, 500)",Full CATS,2033,1.0,1.0,1.0,0,122,2403,4.136486053466797,stability
+"Friedman D3 (200, 500)",No Coverage Gate (m_min=0),2024,1.0,1.0,1.0,0,66,1572,2.1409709453582764,stability
+"Friedman D3 (200, 500)",No Coverage Gate (m_min=0),2025,1.0,1.0,1.0,0,63,1572,2.2040305137634277,stability
+"Friedman D3 (200, 500)",No Coverage Gate (m_min=0),2026,1.0,1.0,1.0,0,63,1643,2.2918219566345215,stability
+"Friedman D3 (200, 500)",No Coverage Gate (m_min=0),2027,1.0,1.0,1.0,0,48,1363,1.9172894954681396,stability
+"Friedman D3 (200, 500)",No Coverage Gate (m_min=0),2028,1.0,1.0,1.0,0,71,1869,2.547795057296753,stability
+"Friedman D3 (200, 500)",No Coverage Gate (m_min=0),2029,0.8333333333333334,1.0,0.9090909090909091,1,88,2104,3.2675185203552246,stability
+"Friedman D3 (200, 500)",No Coverage Gate (m_min=0),2030,1.0,0.8,0.888888888888889,1,67,1564,1.9475152492523193,stability
+"Friedman D3 (200, 500)",No Coverage Gate (m_min=0),2031,1.0,1.0,1.0,0,64,1668,2.3012139797210693,stability
+"Friedman D3 (200, 500)",No Coverage Gate (m_min=0),2032,0.8333333333333334,1.0,0.9090909090909091,1,81,1933,3.0153286457061768,stability
+"Friedman D3 (200, 500)",No Coverage Gate (m_min=0),2033,1.0,1.0,1.0,0,60,1557,2.1690404415130615,stability
+"Friedman D3 (200, 500)",Within-Only (P=None),2024,1.0,1.0,1.0,0,200,2991,6.10832405090332,max_episodes
+"Friedman D3 (200, 500)",Within-Only (P=None),2025,1.0,1.0,1.0,0,200,2931,5.791814565658569,max_episodes
+"Friedman D3 (200, 500)",Within-Only (P=None),2026,0.8333333333333334,1.0,0.9090909090909091,1,200,3662,6.568895578384399,max_episodes
+"Friedman D3 (200, 500)",Within-Only (P=None),2027,0.8333333333333334,1.0,0.9090909090909091,1,200,3151,6.292693138122559,max_episodes
+"Friedman D3 (200, 500)",Within-Only (P=None),2028,1.0,1.0,1.0,0,200,3305,6.354275226593018,max_episodes
+"Friedman D3 (200, 500)",Within-Only (P=None),2029,0.8333333333333334,1.0,0.9090909090909091,1,200,3154,6.098702430725098,max_episodes
+"Friedman D3 (200, 500)",Within-Only (P=None),2030,1.0,1.0,1.0,0,200,3274,6.298638820648193,max_episodes
+"Friedman D3 (200, 500)",Within-Only (P=None),2031,1.0,1.0,1.0,0,200,3407,6.215698003768921,max_episodes
+"Friedman D3 (200, 500)",Within-Only (P=None),2032,0.8333333333333334,1.0,0.9090909090909091,1,200,3033,5.900193691253662,max_episodes
+"Friedman D3 (200, 500)",Within-Only (P=None),2033,1.0,1.0,1.0,0,200,3118,5.990197658538818,max_episodes
+"Friedman D3 (200, 500)",Across-Only (Fixed T_probe=25),2024,1.0,1.0,1.0,0,91,2583,4.670007944107056,stability
+"Friedman D3 (200, 500)",Across-Only (Fixed T_probe=25),2025,1.0,1.0,1.0,0,87,2572,4.474674463272095,stability
+"Friedman D3 (200, 500)",Across-Only (Fixed T_probe=25),2026,0.8333333333333334,1.0,0.9090909090909091,1,107,3364,5.833862543106079,stability
+"Friedman D3 (200, 500)",Across-Only (Fixed T_probe=25),2027,0.8333333333333334,1.0,0.9090909090909091,1,86,2584,4.620769262313843,stability
+"Friedman D3 (200, 500)",Across-Only (Fixed T_probe=25),2028,1.0,1.0,1.0,0,85,2731,4.65597677230835,stability
+"Friedman D3 (200, 500)",Across-Only (Fixed T_probe=25),2029,0.8333333333333334,1.0,0.9090909090909091,1,91,2916,5.032843351364136,stability
+"Friedman D3 (200, 500)",Across-Only (Fixed T_probe=25),2030,1.0,1.0,1.0,0,89,2672,4.777189493179321,stability
+"Friedman D3 (200, 500)",Across-Only (Fixed T_probe=25),2031,1.0,1.0,1.0,0,90,2801,4.938076734542847,stability
+"Friedman D3 (200, 500)",Across-Only (Fixed T_probe=25),2032,0.8333333333333334,1.0,0.9090909090909091,1,102,3026,5.607574939727783,stability
+"Friedman D3 (200, 500)",Across-Only (Fixed T_probe=25),2033,1.0,1.0,1.0,0,89,2524,4.560028553009033,stability
+"Friedman D3 (200, 500)","No ES (Fixed T_probe=25, P=None)",2024,1.0,1.0,1.0,0,200,4327,8.552413702011108,max_episodes
+"Friedman D3 (200, 500)","No ES (Fixed T_probe=25, P=None)",2025,1.0,1.0,1.0,0,200,4282,8.582882404327393,max_episodes
+"Friedman D3 (200, 500)","No ES (Fixed T_probe=25, P=None)",2026,0.8333333333333334,1.0,0.9090909090909091,1,200,4265,8.443125009536743,max_episodes
+"Friedman D3 (200, 500)","No ES (Fixed T_probe=25, P=None)",2027,0.8333333333333334,1.0,0.9090909090909091,1,200,4080,8.406347274780273,max_episodes
+"Friedman D3 (200, 500)","No ES (Fixed T_probe=25, P=None)",2028,1.0,1.0,1.0,0,200,4761,9.130568027496338,max_episodes
+"Friedman D3 (200, 500)","No ES (Fixed T_probe=25, P=None)",2029,0.8333333333333334,1.0,0.9090909090909091,1,200,4300,8.332525491714478,max_episodes
+"Friedman D3 (200, 500)","No ES (Fixed T_probe=25, P=None)",2030,1.0,1.0,1.0,0,200,4588,9.223695755004883,max_episodes
+"Friedman D3 (200, 500)","No ES (Fixed T_probe=25, P=None)",2031,1.0,1.0,1.0,0,200,4655,9.073651313781738,max_episodes
+"Friedman D3 (200, 500)","No ES (Fixed T_probe=25, P=None)",2032,0.8333333333333334,1.0,0.9090909090909091,1,200,4082,8.372227191925049,max_episodes
+"Friedman D3 (200, 500)","No ES (Fixed T_probe=25, P=None)",2033,1.0,1.0,1.0,0,200,4381,8.803761720657349,max_episodes
+"Multiclass D2 (300, 400)",Full CATS,2024,1.0,1.0,1.0,0,112,1871,4.197232723236084,stability
+"Multiclass D2 (300, 400)",Full CATS,2025,1.0,1.0,1.0,0,111,2124,4.485041379928589,stability
+"Multiclass D2 (300, 400)",Full CATS,2026,1.0,1.0,1.0,0,112,2093,4.57077169418335,stability
+"Multiclass D2 (300, 400)",Full CATS,2027,1.0,1.0,1.0,0,111,2160,4.479403018951416,stability
+"Multiclass D2 (300, 400)",Full CATS,2028,1.0,1.0,1.0,0,114,2094,4.617419719696045,stability
+"Multiclass D2 (300, 400)",Full CATS,2029,1.0,1.0,1.0,0,111,2021,4.480347156524658,stability
+"Multiclass D2 (300, 400)",Full CATS,2030,1.0,1.0,1.0,0,111,1845,4.486587285995483,stability
+"Multiclass D2 (300, 400)",Full CATS,2031,1.0,1.0,1.0,0,118,2142,4.876137971878052,stability
+"Multiclass D2 (300, 400)",Full CATS,2032,1.0,1.0,1.0,0,125,2012,4.737385511398315,stability
+"Multiclass D2 (300, 400)",Full CATS,2033,1.0,1.0,1.0,0,109,2089,4.438769102096558,stability
+"Multiclass D2 (300, 400)",No Coverage Gate (m_min=0),2024,1.0,1.0,1.0,0,46,1119,2.22137713432312,stability
+"Multiclass D2 (300, 400)",No Coverage Gate (m_min=0),2025,1.0,0.8,0.888888888888889,1,62,1363,2.387671709060669,stability
+"Multiclass D2 (300, 400)",No Coverage Gate (m_min=0),2026,1.0,1.0,1.0,0,64,1340,2.4153361320495605,stability
+"Multiclass D2 (300, 400)",No Coverage Gate (m_min=0),2027,1.0,1.0,1.0,0,77,1653,3.1341001987457275,stability
+"Multiclass D2 (300, 400)",No Coverage Gate (m_min=0),2028,1.0,1.0,1.0,0,78,1557,3.037158489227295,stability
+"Multiclass D2 (300, 400)",No Coverage Gate (m_min=0),2029,1.0,0.8,0.888888888888889,1,55,1144,1.890819787979126,stability
+"Multiclass D2 (300, 400)",No Coverage Gate (m_min=0),2030,1.0,1.0,1.0,0,53,1172,2.217923164367676,stability
+"Multiclass D2 (300, 400)",No Coverage Gate (m_min=0),2031,1.0,0.8,0.888888888888889,1,60,1232,2.248833179473877,stability
+"Multiclass D2 (300, 400)",No Coverage Gate (m_min=0),2032,1.0,1.0,1.0,0,39,1005,1.8915038108825684,stability
+"Multiclass D2 (300, 400)",No Coverage Gate (m_min=0),2033,1.0,1.0,1.0,0,93,1936,3.8507158756256104,stability
+"Multiclass D2 (300, 400)",Within-Only (P=None),2024,1.0,1.0,1.0,0,200,2584,6.706244707107544,max_episodes
+"Multiclass D2 (300, 400)",Within-Only (P=None),2025,1.0,1.0,1.0,0,200,2916,7.058357000350952,max_episodes
+"Multiclass D2 (300, 400)",Within-Only (P=None),2026,1.0,1.0,1.0,0,200,2870,7.069843769073486,max_episodes
+"Multiclass D2 (300, 400)",Within-Only (P=None),2027,1.0,1.0,1.0,0,200,2968,7.3689916133880615,max_episodes
+"Multiclass D2 (300, 400)",Within-Only (P=None),2028,1.0,1.0,1.0,0,200,2835,7.209349155426025,max_episodes
+"Multiclass D2 (300, 400)",Within-Only (P=None),2029,1.0,1.0,1.0,0,200,2772,7.046148777008057,max_episodes
+"Multiclass D2 (300, 400)",Within-Only (P=None),2030,1.0,1.0,1.0,0,200,2559,6.796389579772949,max_episodes
+"Multiclass D2 (300, 400)",Within-Only (P=None),2031,1.0,1.0,1.0,0,200,2832,7.216921091079712,max_episodes
+"Multiclass D2 (300, 400)",Within-Only (P=None),2032,1.0,1.0,1.0,0,200,2614,6.957046270370483,max_episodes
+"Multiclass D2 (300, 400)",Within-Only (P=None),2033,1.0,1.0,1.0,0,200,2886,7.108062505722046,max_episodes
+"Multiclass D2 (300, 400)",Across-Only (Fixed T_probe=25),2024,1.0,1.0,1.0,0,77,2083,5.176482677459717,stability
+"Multiclass D2 (300, 400)",Across-Only (Fixed T_probe=25),2025,1.0,1.0,1.0,0,77,2480,5.435263156890869,stability
+"Multiclass D2 (300, 400)",Across-Only (Fixed T_probe=25),2026,1.0,1.0,1.0,0,77,2374,5.4984822273254395,stability
+"Multiclass D2 (300, 400)",Across-Only (Fixed T_probe=25),2027,1.0,1.0,1.0,0,77,2450,5.429135799407959,stability
+"Multiclass D2 (300, 400)",Across-Only (Fixed T_probe=25),2028,1.0,1.0,1.0,0,77,2136,5.113855600357056,stability
+"Multiclass D2 (300, 400)",Across-Only (Fixed T_probe=25),2029,1.0,1.0,1.0,0,73,2357,5.190251588821411,stability
+"Multiclass D2 (300, 400)",Across-Only (Fixed T_probe=25),2030,1.0,1.0,1.0,0,77,2070,5.124688625335693,stability
+"Multiclass D2 (300, 400)",Across-Only (Fixed T_probe=25),2031,1.0,1.0,1.0,0,82,2424,5.838206052780151,stability
+"Multiclass D2 (300, 400)",Across-Only (Fixed T_probe=25),2032,1.0,1.0,1.0,0,77,2109,5.284911870956421,stability
+"Multiclass D2 (300, 400)",Across-Only (Fixed T_probe=25),2033,1.0,1.0,1.0,0,77,2468,5.6109678745269775,stability
+"Multiclass D2 (300, 400)","No ES (Fixed T_probe=25, P=None)",2024,1.0,1.0,1.0,0,200,4039,11.25364637374878,max_episodes
+"Multiclass D2 (300, 400)","No ES (Fixed T_probe=25, P=None)",2025,1.0,1.0,1.0,0,200,4528,11.733683824539185,max_episodes
+"Multiclass D2 (300, 400)","No ES (Fixed T_probe=25, P=None)",2026,1.0,1.0,1.0,0,200,4330,11.820059061050415,max_episodes
+"Multiclass D2 (300, 400)","No ES (Fixed T_probe=25, P=None)",2027,1.0,1.0,1.0,0,200,4451,11.712424516677856,max_episodes
+"Multiclass D2 (300, 400)","No ES (Fixed T_probe=25, P=None)",2028,1.0,1.0,1.0,0,200,4158,11.511367082595825,max_episodes
+"Multiclass D2 (300, 400)","No ES (Fixed T_probe=25, P=None)",2029,1.0,1.0,1.0,0,200,4344,11.829644918441772,max_episodes
+"Multiclass D2 (300, 400)","No ES (Fixed T_probe=25, P=None)",2030,1.0,1.0,1.0,0,200,4068,11.277466058731079,max_episodes
+"Multiclass D2 (300, 400)","No ES (Fixed T_probe=25, P=None)",2031,1.0,1.0,1.0,0,200,4319,11.699970960617065,max_episodes
+"Multiclass D2 (300, 400)","No ES (Fixed T_probe=25, P=None)",2032,1.0,1.0,1.0,0,200,4096,11.67717432975769,max_episodes
+"Multiclass D2 (300, 400)","No ES (Fixed T_probe=25, P=None)",2033,1.0,1.0,1.0,0,200,4427,11.945448398590088,max_episodes

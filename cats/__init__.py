@@ -10,6 +10,7 @@ from .baselines import (
 )
 from .datasets import (
     generate_binary_d4,
+    generate_composite_proxy_d7,
     generate_friedman_d3,
     generate_liang_d1,
     generate_multiclass_d2,
@@ -36,6 +37,7 @@ __all__ = [
     "generate_binary_d4",
     "generate_redundant_friedman_d5",
     "generate_pure_xor_d6",
+    "generate_composite_proxy_d7",
     "load_madelon",
     "load_lsvt_voice",
     "load_pah",

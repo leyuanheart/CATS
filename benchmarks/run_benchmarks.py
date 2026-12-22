@@ -725,8 +725,11 @@ def _eval_one_real_fold(
     n_nontrivial: dict[str, int] = {}
     n_tied_top30: dict[str, int] = {}
 
-    res_a = CATSSelector(n_features=p, n_episodes=n_ep, task=task, random_state=seed).fit_predict(X_tr, y_tr)
-    rk_a, tie_a = _rank_with_tiebreak(res_a["theta"], rng_tie, secondary=res_a["alpha"] - res_a["beta"])
+    cats_sel = CATSSelector(n_features=p, n_episodes=n_ep, task=task, random_state=seed)
+    res_a = cats_sel.fit_predict(X_tr, y_tr)
+    rk_a, cond_a = cats_sel.get_full_ranking()
+    top30_cond = cond_a[rk_a[: min(30, p)]]
+    tie_a = int(sum(np.sum(np.isclose(cond_a, val, atol=1e-12, rtol=0.0)) > 1 for val in top30_cond))
     rankings["CATS"] = rk_a
     selected_sets["CATS"] = list(res_a["selected_features"])
     n_nontrivial["CATS"] = int(np.sum(res_a["theta"] > 0.5))
