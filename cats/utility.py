@@ -203,9 +203,8 @@ class SubsetUtility:
         return best_gain
 
     def _eval_linear_cv(self, idx: list[int]) -> float:
-        """5-fold CV adjusted R^2 with strict in-fold standardization."""
+        """5-fold CV out-of-sample R^2 with strict in-fold standardization."""
         r2_scores = []
-        p_cols = len(idx)
         for tr, va in self._cv_splits:
             X_tr_raw = self.X_raw[tr][:, idx]
             X_va_raw = self.X_raw[va][:, idx]
@@ -221,12 +220,7 @@ class SubsetUtility:
             ss_res = float(np.sum((y_va - y_pred) ** 2))
             ss_tot = float(np.sum((y_va - np.mean(y_va)) ** 2))
             r2 = 1.0 - ss_res / ss_tot if ss_tot > 0 else 0.0
-            n_val = len(va)
-            if n_val > p_cols + 1:
-                adj_r2 = 1.0 - (1.0 - r2) * (n_val - 1) / (n_val - p_cols - 1)
-            else:
-                adj_r2 = r2
-            r2_scores.append(adj_r2)
+            r2_scores.append(r2)
         return float(np.mean(r2_scores))
 
     def _eval_logistic_cv(self, idx: list[int]) -> float:

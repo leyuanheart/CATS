@@ -18,7 +18,7 @@ suppressPackageStartupMessages({
 })
 
 # Source official Liu & Rockova (2023) TVS implementation if requested
-if ("TVS_BART" %in% methods) {
+if ("TVS_BART" %in% methods || "TVS_SSL" %in% methods) {
   script_dir <- dirname(normalizePath(sub("--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1])))
   source(file.path(script_dir, "tvs_official.R"))
 }
@@ -139,6 +139,48 @@ if ("TVS_BART" %in% methods) {
     paste0("TVS_BART_TIME=", sprintf("%.6f", elapsed)),
     paste0("TVS_BART_SEL=", paste(sel, collapse = ",")),
     paste0("TVS_BART_SCORES=", paste(sprintf("%.6f", scores), collapse = ","))
+  )
+}
+
+if ("TVS_SSL" %in% methods) {
+  set.seed(seed)
+  t0 <- proc.time()[3]
+  err_msg <- ""
+  fit <- tryCatch({
+    TVS(
+      Y = y,
+      X = X,
+      selector = "SSL",
+      maxnrep = 300,
+      stop_crit = 30,
+      niter = 200,
+      ntree = 10,
+      a = 1,
+      b = 1,
+      binary_reward = TRUE
+    )
+  }, error = function(e) {
+    err_msg <<- gsub("[\r\n]+", " ", conditionMessage(e))
+    NULL
+  })
+  elapsed <- as.numeric(proc.time()[3] - t0)
+  if (!is.null(fit)) {
+    prob <- as.numeric(posterior(fit))
+    sel <- which(prob > 0.5) - 1L  # 0-based
+    scores <- prob
+    status <- "OK"
+  } else {
+    sel <- integer(0)
+    scores <- rep(0, p)
+    status <- "ERROR"
+  }
+  lines_out <- c(
+    lines_out,
+    paste0("TVS_SSL_STATUS=", status),
+    paste0("TVS_SSL_ERR=", err_msg),
+    paste0("TVS_SSL_TIME=", sprintf("%.6f", elapsed)),
+    paste0("TVS_SSL_SEL=", paste(sel, collapse = ",")),
+    paste0("TVS_SSL_SCORES=", paste(sprintf("%.6f", scores), collapse = ","))
   )
 }
 

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from unittest import mock
+
 import numpy as np
 
 from cats import (
@@ -13,9 +15,12 @@ from cats import (
     generate_pure_xor_d6,
     generate_redundant_friedman_d5,
     load_lsvt_voice,
+    load_lsvt_voice_with_groups,
     load_madelon,
     load_pah,
     load_tecator,
+    run_r_bart_sslasso,
+    run_rs_greedy_h,
 )
 
 
@@ -161,6 +166,61 @@ def test_real_dataset_loaders() -> None:
         assert not np.isnan(y).any()
 
 
+def test_cats_single_update_per_episode_invariant() -> None:
+    """Verify exact pull-update identity: pulls == (alpha - a0) + (beta - b0) across modes."""
+    X, y, _ = generate_pure_xor_d6(n=200, p=20, seed=7)
+    for cmode in ("counterfactual", "immediate", "td_error"):
+        for W in (1, 5):
+            sel = CATSSelector(
+                n_features=20,
+                n_episodes=35,
+                credit_mode=cmode,
+                lookahead_window=W,
+                early_stopping_patience=None,
+                random_state=7,
+            )
+            res = sel.fit_predict(X, y)
+            updates = (res["alpha"] - 1.0) + (res["beta"] - 1.0)
+            assert np.allclose(res["pulls"], updates), (
+                f"Mismatch for credit={cmode}, W={W}: pulls={res['pulls']}, updates={updates}"
+            )
+
+
+def test_rs_greedy_h_and_lsvt_groups() -> None:
+    """Verify RS-Greedy-H shared-utility control and LSVT 14-subject group loader."""
+    X, y, truth = generate_redundant_friedman_d5(n=220, p=30, seed=2024)
+    res = run_rs_greedy_h(X, y, task="regression", n_restarts=3, seed=2024)
+    ev = evaluate_selected_set(res["selected_features"], truth, p=30)
+    assert ev["F1"] >= 0.80
+    assert res["n_unique_evals"] > 0
+
+    X_l, y_l, g_l = load_lsvt_voice_with_groups()
+    assert X_l.shape == (126, 307)
+    assert len(g_l) == 126
+    assert len(np.unique(g_l)) == 14
+
+
+def test_r_wrapper_error_handling() -> None:
+    """Verify R bridge raises RuntimeError when an R method reports STATUS=ERROR."""
+    rng = np.random.RandomState(0)
+    X = rng.randn(30, 5)
+    y = rng.randn(30)
+
+    def _fake_run(cmd, **kwargs):
+        out_path = cmd[4]
+        with open(out_path, "w", encoding="utf-8") as fh:
+            fh.write("DART_STATUS=ERROR\nDART_ERR=simulated failure\nDART_TIME=0.01\n")
+        return mock.Mock(returncode=0, stdout="", stderr="")
+
+    raised = False
+    with mock.patch("cats.baselines.subprocess.run", side_effect=_fake_run):
+        try:
+            run_r_bart_sslasso(X, y, methods=("DART",), seed=42)
+        except RuntimeError as exc:
+            raised = "simulated failure" in str(exc)
+    assert raised, "Expected RuntimeError on R STATUS=ERROR"
+
+
 if __name__ == "__main__":
     for fn in [
         test_utility_loocv_shapes_and_null_anchor,
@@ -171,6 +231,9 @@ if __name__ == "__main__":
         test_cats_pure_xor_lookahead,
         test_cats_multiclass_high_dim,
         test_cats_full_ranking_and_composite_proxy,
+        test_cats_single_update_per_episode_invariant,
+        test_rs_greedy_h_and_lsvt_groups,
+        test_r_wrapper_error_handling,
         test_real_dataset_loaders,
     ]:
         fn()

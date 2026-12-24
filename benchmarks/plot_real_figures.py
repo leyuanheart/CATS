@@ -16,7 +16,9 @@ DEFAULT_OUT = REPO_ROOT / "results" / "figures"
 
 PALETTE = {
     "CATS":        ("#D62728", "-",  "o", 2.4, 5.0, 10),
+    "RS-Greedy-H": ("#000000", "--", "p", 1.7, 4.2, 9),
     "TVS-BART":    ("#17BECF", "-",  "D", 1.8, 4.0, 8),
+    "TVS-SSL":     ("#BCBD22", ":",  "h", 1.6, 4.2, 5),
     "FSTD-H":      ("#1F77B4", "--", "s", 1.6, 3.8, 6),
     "FSTD":        ("#1F77B4", "--", "s", 1.6, 3.8, 6),
     "FUSE-H":      ("#9467BD", "-.", "^", 1.5, 4.0, 5),
@@ -31,27 +33,27 @@ PALETTE = {
 
 SPECS = [
     (
-        "Madelon", "Madelon.pdf", "Madelon ($n=2600, p=500$)",
+        "Madelon", "Madelon.pdf", "Madelon ($n=2600, p=500$, 5-Fold CV)",
         "Out-of-Sample Accuracy (SVM-RBF)", 500,
-        ["CATS", "FSTD-H", "FUSE-H", "TVS-RF", "L1-Logistic", "RF"],
+        ["CATS", "RS-Greedy-H", "FSTD-H", "FUSE-H", "TVS-RF", "L1-Logistic", "RF"],
         (0.575, 0.885), "outside_top",
     ),
     (
-        "LSVT Voice", "LSVT.pdf", "LSVT Voice ($n=126, p=307$)",
+        "LSVT Voice", "LSVT.pdf", "LSVT Voice ($n=126, p=307$, 14-Subject LOSO)",
         "Out-of-Sample Accuracy (SVM-RBF)", 307,
-        ["CATS", "FSTD-H", "FUSE-H", "TVS-RF", "L1-Logistic", "RF"],
-        (0.675, 0.925), "lower right",
+        ["CATS", "RS-Greedy-H", "FSTD-H", "FUSE-H", "TVS-RF", "L1-Logistic", "RF"],
+        (0.58, 0.90), "lower right",
     ),
     (
-        "PAH", "PAH.pdf", "PAH ($n=80, p=112$)",
+        "PAH", "PAH.pdf", "PAH ($n=80, p=112$, $3\\times 5$-Fold CV)",
         "Out-of-Sample $R^2$ (SVR-RBF)", 112,
-        ["CATS", "FSTD-H", "FUSE-H", "TVS-BART", "LASSO", "RF", "DART", "SSLASSO"],
-        (0.18, 0.68), "lower right",
+        ["CATS", "RS-Greedy-H", "FSTD-H", "FUSE-H", "TVS-BART", "TVS-SSL", "LASSO", "RF", "DART", "SSLASSO"],
+        (0.15, 0.68), "lower right",
     ),
     (
-        "Tecator", "Tecator.pdf", "Tecator NIR ($n=240, p=100$)",
+        "Tecator", "Tecator.pdf", "Tecator NIR ($n=240, p=100$, $3\\times 5$-Fold CV)",
         "Out-of-Sample $R^2$ (SVR-RBF)", 100,
-        ["CATS", "FSTD-H", "FUSE-H", "TVS-BART", "LASSO", "RF", "DART", "SSLASSO"],
+        ["CATS", "RS-Greedy-H", "FSTD-H", "FUSE-H", "TVS-BART", "TVS-SSL", "LASSO", "RF", "DART", "SSLASSO"],
         (0.02, 0.84), "lower right",
     ),
 ]

@@ -50,13 +50,22 @@ reward<-function(Y,X,gammas,type,niter,ntree,binary_reward){
 
 
 	if (type=="SSL"){
-
-		result<-SSLASSO::SSLASSO(X[,gammas==1],
+		n_sel <- sum(gammas == 1)
+		if (n_sel == 0) return(numeric(0))
+		if (n_sel == 1) {
+			x1 <- X[, gammas == 1]
+			val <- suppressWarnings(abs(cor(x1, Y)))
+			if (is.na(val)) val <- 0
+			return(as.numeric(val))
+		}
+		Xsub <- X[, gammas == 1, drop = FALSE]
+		result <- SSLASSO::SSLASSO(Xsub,
 					 	Y,
-					 	lambda0=seq(0.1,100,length=10),
-					 	lambda1=0.1)
+					 	lambda0 = seq(0.1, 100, length = 10),
+					 	lambda1 = 0.1,
+					 	variance = "unknown")
 
-		reward<-as.numeric(abs(result$beta[,10]))
+		reward <- as.numeric(abs(result$beta[, ncol(result$beta)]))
 
 		return(reward)
 

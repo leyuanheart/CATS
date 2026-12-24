@@ -22,31 +22,33 @@ Official Python/R implementation and reproducibility suite for the paper:
 ```text
 CATS/
 ├── cats/                      # Core installable Python package
-│   ├── __init__.py            # Public API exports
+│   ├── __init__.py            # Public API exports (including load_lsvt_voice_with_groups)
 │   ├── selectors.py           # CATSSelector (Algorithm 1)
 │   ├── utility.py             # Closed-form Hierarchical Ridge LOOCV-EBIC utility
-│   ├── baselines.py           # Competing selectors (FSTD-H/CV, FUSE-H/CV, TVS-RF, LASSO/L1, RF, R bridges)
+│   ├── baselines.py           # Competing selectors (RS-Greedy-H, FSTD-H/CV, FUSE-H/CV, TVS-RF, LASSO/L1, RF, R bridges)
 │   ├── datasets.py            # Synthetic generators (D1-D7) & real-world dataset loaders
-│   ├── metrics.py             # Precision, Recall, F1, and Hamming Distance utilities
-│   └── r/                     # Native R bridges for official TVS-BART, DART, and SSLASSO
+│   ├── metrics.py             # Precision, Recall, F1, FDP, and Hamming Distance utilities
+│   └── r/                     # Native R bridges for official TVS-BART, TVS-SSL, DART, and SSLASSO
 │       ├── r_baselines.R
 │       └── tvs_official.R
 ├── data/                      # Offline archived high-dimensional real-world benchmarks
-│   ├── madelon/               # NIPS 2003 Madelon (n=2600, p=500, binary classification)
-│   ├── lsvt_voice/            # UCI LSVT Voice Rehabilitation (n=126, p=307, p > n classification)
-│   ├── pah/                   # QSAR Polycyclic Aromatic Hydrocarbons (n=80, p=112, p > n regression)
-│   └── tecator/               # Tecator Near-Infrared 100-channel spectroscopy (n=240, p=100 regression)
+│   ├── madelon/               # OpenML 1485 Madelon (n=2600, p=500, binary classification)
+│   ├── lsvt_voice/            # UCI 282 / OpenML 1484 LSVT Voice (n=126, p=307, 14-subject IDs in lsvt_subjects.csv)
+│   ├── pah/                   # OpenML 424 QSAR PAH (n=80, p=112, p > n regression)
+│   └── tecator/               # OpenML 505 Tecator NIR 100-channel spectroscopy (n=240, p=100 regression)
 ├── benchmarks/                # Paper reproduction and figure generation scripts
 │   ├── run_benchmarks.py      # Master CLI runner for all synthetic, ablation, runtime, and real suites
-│   ├── run_revision_updates.py # Targeted refresh, D7 composite proxy, TD diagnostic, repeated-CV & speedup CI runner
+│   ├── run_revision_updates.py # Round-2 revision suite (D7, TD diagnostic, repeated CV, Wilcoxon, speedup CIs)
+│   ├── run_round3_updates.py  # Round-3 suite: RS-Greedy-H, TVS-SSL, LOSO-14 LSVT, symmetric tie-breaking, Nadeau-Bengio tests, p=500..2000 scaling
 │   └── plot_real_figures.py   # Vector PDF generator for Figure 4.1
 ├── examples/
 │   └── quickstart.py          # Minimal 30-second regression & classification usage demo
-├── results/                   # Precomputed CSV summaries and raw logs matching all paper tables
+├── results/                   # Precomputed CSV summaries (including dim_scaling_summary.csv, real_stat_tests.csv)
 ├── tests/
-│   └── test_cats.py           # Automated pytest unit and smoke test suite
+│   └── test_cats.py           # Automated 12-test unit and invariant suite
 ├── pyproject.toml             # PEP 621 package configuration
-├── requirements.txt           # Python dependencies
+├── requirements.txt           # Core Python dependencies
+├── requirements-lock.txt      # Full pip-freeze package snapshot
 ├── environment_versions.txt   # Exact pinned software & BLAS versions used for paper tables
 └── LICENSE                    # MIT License
 ```
@@ -65,9 +67,9 @@ cd CATS
 pip install -e .
 ```
 
-### 2. Optional R Dependencies (Only for Reproducing Native R Competitors: `TVS-BART`, `DART`, `SSLASSO`)
+### 2. Optional R Dependencies (Only for Reproducing Native R Competitors: `TVS-BART`, `TVS-SSL`, `DART`, `SSLASSO`)
 
-`CATSSelector` itself is **100% pure Python** (NumPy / SciPy / scikit-learn). To run the native R regression baselines (`TVS-BART`, `DART`, `SSLASSO`) in `benchmarks/run_benchmarks.py`, ensure `Rscript` is on your `PATH` (or set the `RSCRIPT_EXE` environment variable) with R packages `BART` and `SSLASSO` installed:
+`CATSSelector` itself is **100% pure Python** (NumPy / SciPy / scikit-learn). To run the native R regression baselines (`TVS-BART`, `TVS-SSL`, `DART`, `SSLASSO`) in `benchmarks/run_benchmarks.py` or `benchmarks/run_round3_updates.py`, ensure `Rscript` is on your `PATH` (or set the `RSCRIPT_EXE` environment variable) with R packages `BART` and `SSLASSO` installed:
 
 ```r
 install.packages(c("BART", "SSLASSO"))
@@ -126,7 +128,8 @@ python benchmarks/run_benchmarks.py --suite B_real --single_thread     # Table 3
 
 # Real-World High-Dimensional Outer CV Benchmarks & Vector Figures
 python benchmarks/run_benchmarks.py --suite R --n_jobs 5               # Base outer 5-fold CV runner
-python benchmarks/run_revision_updates.py                              # Full revision suite: D7 composite proxy, TD-collapse diagnostic, repeated outer CV (dual RBF/Linear), Wilcoxon tests, and reproducible speedup CIs
+python benchmarks/run_revision_updates.py                              # Round-2 revision suite: D7 composite proxy, TD diagnostic, repeated outer CV, Wilcoxon tests, and speedup CIs
+python benchmarks/run_round3_updates.py                                # Round-3 suite: RS-Greedy-H, TVS-SSL, LOSO-14 LSVT, symmetric tie-breaking, Nadeau-Bengio tests, and p=500..2000 scaling
 python benchmarks/plot_real_figures.py                                 # Regenerate Figure 4.1 PDFs directly from results/real_curves.csv
 ```
 

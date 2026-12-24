@@ -55,6 +55,7 @@ R_HELPER_SCRIPT = Path(__file__).resolve().parent / "r" / "r_baselines.R"
 __all__ = [
     "run_fstd_fixed",
     "run_fuse",
+    "run_rs_greedy_h",
     "run_tvs_rf",
     "run_lasso_or_l1_logistic",
     "run_random_forest",
@@ -545,15 +546,18 @@ def run_r_bart_sslasso(
     y = np.asarray(y, dtype=float)
     p = X.shape[1]
 
-    # Isolate TVS_BART in its own R process to prevent Windows R 3.6.3 BART C++ heap collisions
+    # Isolate TVS_BART / TVS_SSL cleanly from DART/SSLASSO to prevent Windows R 3.6.3 BART heap collisions
     method_groups: List[List[str]] = []
-    other_methods = [m for m in methods if m != "TVS_BART"]
+    other_methods = [m for m in methods if m not in ("TVS_BART", "TVS_SSL")]
     if other_methods:
         method_groups.append(other_methods)
     if "TVS_BART" in methods:
         method_groups.append(["TVS_BART"])
+    if "TVS_SSL" in methods:
+        method_groups.append(["TVS_SSL"])
 
     parsed: Dict[str, str] = {}
+    retries_by_method: Dict[str, int] = {}
     with tempfile.TemporaryDirectory() as tmpdir:
         x_path = os.path.join(tmpdir, "X.csv")
         y_path = os.path.join(tmpdir, "y.csv")
@@ -564,7 +568,9 @@ def run_r_bart_sslasso(
             out_path = os.path.join(tmpdir, f"out_{g_idx}.txt")
             last_err = ""
             ok = False
+            used_attempt = 0
             for attempt in range(3):
+                used_attempt = attempt
                 run_seed = int(seed) if attempt == 0 else int(seed) + 100003 * attempt
                 cmd = [
                     str(RSCRIPT_EXE),
@@ -575,7 +581,9 @@ def run_r_bart_sslasso(
                     str(run_seed),
                     ",".join(grp),
                 ]
-                proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+                proc = subprocess.run(
+                    cmd, capture_output=True, text=True, check=False, timeout=600
+                )
                 if proc.returncode == 0 and os.path.exists(out_path):
                     grp_parsed: Dict[str, str] = {}
                     with open(out_path, "r", encoding="utf-8") as fh:
@@ -600,6 +608,8 @@ def run_r_bart_sslasso(
                     )
             if not ok:
                 raise RuntimeError(f"R baseline ({','.join(grp)}) failed: {last_err}")
+            for m in grp:
+                retries_by_method[m] = used_attempt
 
     results: Dict[str, dict] = {}
     for m in methods:
@@ -620,5 +630,103 @@ def run_r_bart_sslasso(
             "ranking": ranking,
             "time": t_val,
             "status": status,
+            "retries": retries_by_method.get(m, 0),
         }
     return results
+
+
+# ---------------------------------------------------------------------------
+# 7. Shared-Utility Randomized-Restart Forward-Backward Greedy Control (RS-Greedy-H)
+# ---------------------------------------------------------------------------
+
+def run_rs_greedy_h(
+    X: np.ndarray,
+    y: np.ndarray,
+    task: str = "regression",
+    max_steps: int = 25,
+    n_restarts: int = 5,
+    top_k_rand: int = 3,
+    utility_mode: str = "hierarchical_ebic",
+    seed: int = 42,
+) -> dict:
+    """Shared-utility Forward-Backward Greedy + Randomized Restarts control baseline.
+
+    Maximizes the exact same cached hierarchical LOOCV-EBIC utility M(S) as CATS:
+      - Restart 0 runs deterministic exact forward stepwise selection followed by
+        backward pruning (removing any feature whose deletion does not decrease M).
+      - Restarts 1..n_restarts-1 run randomized top-k improving forward steps
+        followed by backward pruning under the shared cache to escape greedy basins.
+    """
+    t0 = time.time()
+    rng = np.random.RandomState(seed)
+    p = X.shape[1]
+    util = SubsetUtility(X, y, task=task, mode=utility_mode, random_state=seed)
+    max_st = min(max_steps, p)
+
+    best_key: Tuple[int, ...] = ()
+    best_perf = 0.0
+
+    for r_idx in range(max(1, n_restarts)):
+        cur_key: Tuple[int, ...] = ()
+        cur_perf = 0.0
+        cur_set: set[int] = set()
+
+        while len(cur_key) < max_st:
+            improving: List[Tuple[float, int]] = []
+            for f in range(p):
+                if f in cur_set:
+                    continue
+                cand_k = tuple(sorted(cur_key + (f,)))
+                cand_p = util.eval_subset(cand_k)
+                if cand_p > cur_perf:
+                    improving.append((cand_p, f))
+            if not improving:
+                break
+            improving.sort(key=lambda x: (-x[0], x[1]))
+            if r_idx == 0 or len(improving) == 1:
+                chosen_p, chosen_f = improving[0]
+            else:
+                k_pick = min(top_k_rand, len(improving))
+                pick_i = int(rng.randint(0, k_pick))
+                chosen_p, chosen_f = improving[pick_i]
+            cur_key = tuple(sorted(cur_key + (chosen_f,)))
+            cur_set.add(chosen_f)
+            cur_perf = chosen_p
+
+        # Deterministic backward pruning pass to eliminate redundant passengers/proxies
+        pruned = True
+        while pruned and len(cur_key) > 0:
+            pruned = False
+            best_drop_p = cur_perf
+            best_drop_k: Optional[Tuple[int, ...]] = None
+            for f in cur_key:
+                minus_k = tuple(x for x in cur_key if x != f)
+                minus_p = util.eval_subset(minus_k)
+                if minus_p >= best_drop_p:
+                    best_drop_p = minus_p
+                    best_drop_k = minus_k
+            if best_drop_k is not None:
+                cur_key = best_drop_k
+                cur_perf = best_drop_p
+                pruned = True
+
+        if cur_perf > best_perf:
+            best_perf = cur_perf
+            best_key = cur_key
+
+    # Primary scores: exact LOO marginal contribution for selected features, 0.0 outside
+    scores = np.zeros(p, dtype=float)
+    for f in best_key:
+        minus_k = tuple(x for x in best_key if x != f)
+        scores[f] = max(0.0, best_perf - util.eval_subset(minus_k))
+
+    selected = sorted(best_key)
+    ranking = np.argsort(-scores).tolist()
+    return {
+        "selected_features": selected,
+        "scores": scores,
+        "ranking": ranking,
+        "time": time.time() - t0,
+        "n_unique_evals": util.n_unique_evals,
+        "best_utility": best_perf,
+    }

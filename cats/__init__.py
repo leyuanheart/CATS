@@ -6,6 +6,7 @@ from .baselines import (
     run_lasso_or_l1_logistic,
     run_r_bart_sslasso,
     run_random_forest,
+    run_rs_greedy_h,
     run_tvs_rf,
 )
 from .datasets import (
@@ -17,6 +18,7 @@ from .datasets import (
     generate_pure_xor_d6,
     generate_redundant_friedman_d5,
     load_lsvt_voice,
+    load_lsvt_voice_with_groups,
     load_madelon,
     load_pah,
     load_tecator,
@@ -40,10 +42,12 @@ __all__ = [
     "generate_composite_proxy_d7",
     "load_madelon",
     "load_lsvt_voice",
+    "load_lsvt_voice_with_groups",
     "load_pah",
     "load_tecator",
     "run_fstd_fixed",
     "run_fuse",
+    "run_rs_greedy_h",
     "run_tvs_rf",
     "run_lasso_or_l1_logistic",
     "run_random_forest",

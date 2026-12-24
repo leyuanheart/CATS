@@ -21,6 +21,7 @@ __all__ = [
     "generate_composite_proxy_d7",
     "load_madelon",
     "load_lsvt_voice",
+    "load_lsvt_voice_with_groups",
     "load_pah",
     "load_tecator",
 ]
@@ -182,6 +183,16 @@ def load_lsvt_voice() -> Tuple[np.ndarray, np.ndarray]:
     y = df["target"].values.astype(int)
     X = df.drop(columns=["target"]).values.astype(float)
     return X, y
+
+
+def load_lsvt_voice_with_groups() -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Load LSVT Voice Rehabilitation with official UCI subject IDs (14 subjects x 9 recordings)."""
+    X, y = load_lsvt_voice()
+    subj_df = pd.read_csv(DATA_DIR / "lsvt_voice" / "lsvt_subjects.csv")
+    groups = subj_df["subject_id"].values.astype(int)
+    if len(groups) != len(y):
+        raise ValueError(f"Subject ID length {len(groups)} != sample count {len(y)}")
+    return X, y, groups
 
 
 def load_pah() -> Tuple[np.ndarray, np.ndarray]:
